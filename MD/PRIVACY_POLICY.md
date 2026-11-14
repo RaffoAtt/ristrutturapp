@@ -21,6 +21,7 @@ RistrutturaApp ("Società", "noi", "nostro") è impegnata nel proteggere la tua 
 - Tipo di browser e dispositivo
 - Pagine visitate e tempo di permanenza
 - Timestamp delle azioni
+- Metriche aggregate di visite, referrer e informazioni generali su dispositivo e browser raccolte tramite Vercel Web Analytics. Vercel dichiara che Web Analytics usa dati anonimizzati e non imposta cookie.
 
 ## 3. Come Utilizziamo i Tuoi Dati
 
@@ -58,6 +59,7 @@ Per esercitare questi diritti, contatta: privacy@ristrutturapp.it
 RistrutturaApp utilizza i seguenti cookie:
 - **Essenziali**: Necessari per il funzionamento dell'app (sessione, autenticazione)
 - **Analitici** (facoltativo): Google Analytics per comprendere l'utilizzo
+- **Vercel Web Analytics**: statistiche aggregate di traffico; secondo Vercel, non utilizza cookie
 - **Preferenze**: Per ricordare le impostazioni dell'utente
 
 Puoi controllare i cookie attraverso le impostazioni del tuo browser.
@@ -67,6 +69,7 @@ Puoi controllare i cookie attraverso le impostazioni del tuo browser.
 **Non vendiamo i tuoi dati personali.** Condividiamo i dati solo con:
 - Supabase: Per l'archiviazione e la gestione del database
 - Google Analytics: Per l'analisi dell'utilizzo (se abilitato)
+- Vercel: Per le statistiche aggregate di visite e utilizzo del sito tramite Vercel Web Analytics
 - Autorità legali: Se richiesto dalla legge
 
 ## 8. Contatti per Richiedere Dati
@@ -87,4 +90,4 @@ Per domande su questa Informativa sulla Privacy, contatta:
 
 ---
 
-**Ultima modifica:** 11 Agosto 2026
+**Ultima modifica:** 14 Novembre 2026

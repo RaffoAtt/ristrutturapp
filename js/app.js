@@ -205,11 +205,13 @@ window.showLegalModal = function (type) {
         '<li>Email e password (autenticazione)</li>' +
         '<li>Dati di progetto: nome, indirizzo, budget</li>' +
         '<li>Dati di lavoro, spese, fornitori, scadenze</li>' +
+        '<li>Statistiche aggregate di visita tramite Vercel Web Analytics (Vercel dichiara che non usa cookie)</li>' +
       '</ul>' +
       '<h4 style="margin:16px 0 6px">Come usiamo i dati</h4>' +
       '<ul style="padding-left:18px;margin:0">' +
         '<li>Per fornire e migliorare il servizio</li>' +
         '<li>Per sincronizzare i dati tra dispositivi</li>' +
+        '<li>Per comprendere le visite al sito tramite statistiche aggregate di Vercel Web Analytics</li>' +
         '<li>Non vendiamo i tuoi dati a terzi</li>' +
       '</ul>' +
       '<h4 style="margin:16px 0 6px">Archiviazione</h4>' +
