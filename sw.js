@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ristruttura-v2';
+const CACHE_NAME = 'ristruttura-v3';
 
 // Pre-cache solo le risorse statiche principali alla root corretta
 const ASSETS = [
@@ -31,6 +31,14 @@ self.addEventListener('fetch', e => {
   // Non intercettare richieste API o cross-origin
   const url = new URL(e.request.url);
   if (url.pathname.startsWith('/api/') || url.origin !== self.location.origin) {
+    return;
+  }
+  // La cache offline contiene solo asset statici, mai pagine o risposte applicative.
+  const isStaticAsset = url.pathname === '/manifest.json' ||
+    /^\/(?:app|mobile)\.css$/i.test(url.pathname) ||
+    /^\/(?:js|css|assets|fonts)\/.+\.(?:css|js|png|jpg|jpeg|svg|webp|ico|woff2?)$/i.test(url.pathname) ||
+    /^\/(?:logo|icon)\.(?:png|jpg|jpeg|svg|webp|ico)$/i.test(url.pathname);
+  if (e.request.method !== 'GET' || !isStaticAsset) {
     return;
   }
   e.respondWith(

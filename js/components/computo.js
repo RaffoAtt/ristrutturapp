@@ -8,6 +8,25 @@ import { AI_CONFIG } from '../config/aiConfig.js';
 import { saveLavoroToSupabase } from '../services/syncService.js';
 
 let computoVoci = [];
+const scriptLoads = new Map();
+
+function loadScriptOnce(src, globalName) {
+  if (typeof window[globalName] !== 'undefined') return Promise.resolve();
+  if (!scriptLoads.has(src)) {
+    scriptLoads.set(src, new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = () => {
+        scriptLoads.delete(src);
+        reject(new Error('Impossibile caricare la libreria necessaria. Controlla la connessione e riprova.'));
+      };
+      document.head.appendChild(script);
+    }));
+  }
+  return scriptLoads.get(src);
+}
 
 export function importComputo(event) {
   const file = event.target.files[0];
@@ -45,7 +64,13 @@ function readCSV(file) {
   reader.readAsText(file, 'UTF-8');
 }
 
-function readExcel(file) {
+async function readExcel(file) {
+  try {
+    await loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'XLSX');
+  } catch (err) {
+    showToast('❌ ' + err.message);
+    return;
+  }
   const reader = new FileReader();
   reader.onload = (e) => {
     try {
@@ -74,7 +99,7 @@ function readExcel(file) {
 }
 
 async function extractTextFromPDF(file) {
-  if (typeof pdfjsLib === 'undefined') throw new Error('Libreria PDF non caricata. Riprova tra qualche secondo.');
+  await loadScriptOnce('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', 'pdfjsLib');
   if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   }
