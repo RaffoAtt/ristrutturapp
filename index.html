@@ -221,7 +221,7 @@
       <div class="sidebar-label">PROGETTO ATTIVO</div>
       <div id="progetto-attivo-name" class="progetto-badge">Nessun progetto</div>
     </div>
-    <div class="sidebar-section">
+    <div class="sidebar-section" id="sidebar-project-list-section">
       <div class="sidebar-label">I MIEI PROGETTI</div>
       <ul id="progetti-list" class="sidebar-list"></ul>
       <button class="sidebar-new-btn" onclick="showModal('modal-progetto')">+ Nuovo Progetto</button>
@@ -255,6 +255,14 @@
     <!-- ===== DASHBOARD ===== -->
     <section id="section-dashboard" class="section active">
       <div class="section-scroll">
+        <header class="section-heading">
+          <div>
+            <p class="section-eyebrow" id="dashboard-eyebrow">PANORAMICA CANTIERE</p>
+            <h1 id="dashboard-project-title">Il tuo progetto</h1>
+            <p class="section-heading-subtitle" id="dashboard-subtitle">Budget, attività e prossime scadenze in un unico posto.</p>
+          </div>
+          <span class="dashboard-status" id="dashboard-role-badge">Area impresa</span>
+        </header>
         <div class="card card-hero">
           <div class="hero-top">
             <div>
@@ -306,14 +314,14 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card dashboard-card-progress" id="dashboard-progress-card">
           <div class="card-header">
             <span class="card-title">📊 Avanzamento per Categoria</span>
           </div>
           <div id="dash-cat-progress"></div>
         </div>
 
-        <div class="card">
+        <div class="card dashboard-card-chart" id="dashboard-category-chart-card">
           <div class="card-header">
             <span class="card-title">💸 Spese per Categoria</span>
             <select id="chart-period" class="card-select" onchange="renderDashboard()">
@@ -327,7 +335,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card dashboard-card-trend" id="dashboard-trend-card">
           <div class="card-header">
             <span class="card-title">📈 Andamento Spese</span>
           </div>
@@ -336,7 +344,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card dashboard-card-deadlines" id="dashboard-deadlines-card">
           <div class="card-header">
             <span class="card-title">⏰ Prossime Scadenze</span>
             <button class="card-link" onclick="showSection('scadenze')">Vedi tutte</button>
@@ -344,7 +352,7 @@
           <div id="dash-scadenze"></div>
         </div>
 
-        <div class="card">
+        <div class="card dashboard-card-expenses" id="dashboard-expenses-card">
           <div class="card-header">
             <span class="card-title">🧾 Ultime Spese</span>
             <button class="card-link" onclick="showSection('spese')">Vedi tutte</button>
@@ -1023,7 +1031,7 @@
         <div class="more-nav-icon" style="background:rgba(255,77,94,.1);">📥</div>
         <span class="more-nav-label">Importa</span>
       </button>
-      <button class="more-nav-item" onclick="closeMoreSheet();showModal('modal-progetto')">
+      <button class="more-nav-item" id="more-new-project-nav" onclick="closeMoreSheet();showModal('modal-progetto')">
         <div class="more-nav-icon" style="background:rgba(79,109,245,.1);">➕</div>
         <span class="more-nav-label">Nuovo Progetto</span>
       </button>
@@ -1112,7 +1120,8 @@
     'dashboard': 'bn-home',
     'lavori': 'bn-lavori',
     'spese': 'bn-spese',
-    'fornitori': 'bn-fornitori'
+    'fornitori': 'bn-fornitori',
+    'documenti': 'bn-client-documents'
   };
   var OTHER_SECTIONS = ['computo','scadenze','documenti','contatti','impostazioni'];
 

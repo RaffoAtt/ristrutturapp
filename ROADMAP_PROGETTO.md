@@ -7,6 +7,10 @@ Roadmap operativa basata sull'architettura presente nel repository (app HTML/CSS
 - [x] Caricare XLSX e PDF solo quando l'utente importa quel formato, evitando di scaricare due librerie pesanti in ogni visita.
 - [x] Limitare la cache offline del service worker agli asset statici; non memorizzare documenti HTML o risposte applicative che potrebbero contenere dati utente.
 - [x] Versionare la cache del service worker per rimuovere le vecchie entry al prossimo aggiornamento.
+- [x] Aggiungere contesto di progetto e area utente alla dashboard.
+- [x] Dare alla dashboard desktop una gerarchia a due colonne e mantenere una lettura verticale compatta su mobile.
+- [x] Rendere la navigazione cliente più diretta verso lavori, costi e documenti, nascondendo i comandi di gestione impresa e i grafici poco rilevanti.
+- [x] Migliorare focus da tastiera, leggibilità dei progressi e rispetto della preferenza di movimento ridotto.
 
 ## Prossime 1–2 settimane — validazione e attrito
 

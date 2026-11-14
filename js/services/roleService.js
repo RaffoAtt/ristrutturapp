@@ -47,6 +47,10 @@ function injectClientModeStyles() {
   const style = document.createElement('style');
   style.id = 'client-mode-css';
   style.textContent = `
+    body.client-mode #bn-fornitori { display: none !important; }
+    body.client-mode #bn-client-documents { display: flex !important; }
+    body.client-mode #dashboard-category-chart-card,
+    body.client-mode #dashboard-trend-card { display: none !important; }
     #fab-add { display: none !important; }
     .top-bar-action { display: none !important; }
     .sidebar-new-btn { display: none !important; }
@@ -58,8 +62,12 @@ function injectClientModeStyles() {
     #section-computo .card-import { display: none !important; }
     #nav-fornitori-sidebar { display: none !important; }
     #nav-computo-sidebar { display: none !important; }
-    #nav-spese-sidebar { display: none !important; }
     #nav-impostazioni-sidebar { display: none !important; }
+    #sidebar-project-list-section,
+    #more-new-project-nav,
+    .more-new-project-btn,
+    .more-project-selector,
+    #more-progetti-list { display: none !important; }
     #section-impostazioni { display: none !important; }
     #card-gestione-clienti { display: none !important; }
   `;
@@ -68,6 +76,19 @@ function injectClientModeStyles() {
 
 export function applyClientMode(profile) {
   injectClientModeStyles();
+  document.body.classList.add('client-mode');
+  const primaryNav = document.getElementById('bn-fornitori');
+  if (primaryNav) {
+    primaryNav.id = 'bn-client-documents';
+    primaryNav.setAttribute('aria-label', 'Documenti');
+    primaryNav.setAttribute('onclick', "mobileNav('documenti')");
+    primaryNav.innerHTML = '<div class="bn-icon-wrap"><span class="bn-icon">📁</span></div><span class="bn-label">Documenti</span>';
+  }
+  const costsNav = document.getElementById('nav-spese-sidebar');
+  if (costsNav) {
+    if (!costsNav.dataset.originalLabel) costsNav.dataset.originalLabel = costsNav.childNodes[1]?.textContent || ' Spese';
+    if (costsNav.childNodes[1]) costsNav.childNodes[1].textContent = ' Costi';
+  }
   // Auto-seleziona il progetto collegato
   if (profile?.linked_project_id) {
     setTimeout(() => {
@@ -78,6 +99,19 @@ export function applyClientMode(profile) {
 
 export function removeClientMode() {
   document.getElementById('client-mode-css')?.remove();
+  document.body.classList.remove('client-mode');
+  const primaryNav = document.getElementById('bn-client-documents');
+  if (primaryNav) {
+    primaryNav.id = 'bn-fornitori';
+    primaryNav.setAttribute('aria-label', 'Fornitori');
+    primaryNav.setAttribute('onclick', "mobileNav('fornitori')");
+    primaryNav.innerHTML = '<div class="bn-icon-wrap"><span class="bn-icon">👷</span></div><span class="bn-label">Fornitori</span>';
+  }
+  const costsNav = document.getElementById('nav-spese-sidebar');
+  if (costsNav?.dataset.originalLabel) {
+    if (costsNav.childNodes[1]) costsNav.childNodes[1].textContent = costsNav.dataset.originalLabel;
+    delete costsNav.dataset.originalLabel;
+  }
 }
 
 // ── GESTIONE INVITI ───────────────────────────────────────────────────────────

@@ -41,14 +41,14 @@ function renderClientDashboard(prog, lavori, spese, scadenze) {
   // Avanzamento globale — mostra come KPI visivo prominente
   const catProgressEl = document.getElementById('dash-cat-progress');
   catProgressEl.innerHTML = `
-    <div style="text-align:center;padding:16px 0 8px;">
-      <div style="font-size:13px;color:#8E8E93;margin-bottom:8px;font-weight:500;">Avanzamento globale cantiere</div>
-      <div style="font-size:52px;font-weight:700;color:#007AFF;line-height:1;">${pctAvanz}%</div>
-      <div style="height:10px;background:#E5E5EA;border-radius:5px;margin:12px 0 6px;overflow:hidden;">
-        <div style="height:100%;background:linear-gradient(90deg,#007AFF,#5AC8FA);border-radius:5px;width:${pctAvanz}%;transition:width .6s ease;"></div>
+    <div class="client-progress-summary">
+      <div class="client-progress-label">Avanzamento complessivo</div>
+      <div class="client-progress-value">${pctAvanz}%</div>
+      <div class="client-progress-track" role="progressbar" aria-label="Avanzamento lavori" aria-valuenow="${pctAvanz}" aria-valuemin="0" aria-valuemax="100">
+        <div class="client-progress-fill" style="width:${pctAvanz}%"></div>
       </div>
-      <div style="font-size:12px;color:#8E8E93;">${completati} completati · ${inCorso} in corso · ${daFare} da fare</div>
-      ${attesaAppr > 0 ? `<div style="margin-top:10px;background:rgba(175,82,222,.1);border-radius:8px;padding:8px 12px;font-size:13px;color:#AF52DE;font-weight:600;">⏳ ${attesaAppr} lavoro/i in attesa di approvazione</div>` : ''}
+      <div class="client-progress-meta">${completati} completati · ${inCorso} in corso · ${daFare} da iniziare</div>
+      ${attesaAppr > 0 ? `<div class="client-approval-notice">${attesaAppr} attività in attesa della tua approvazione</div>` : ''}
     </div>`;
 
   // Scadenze e spese come al solito
@@ -66,6 +66,16 @@ export function renderDashboard() {
   const preventivo = lavori.reduce((s, l) => s + Number(l.preventivo || 0), 0);
   const residuo = budget - totSpeso;
   const pct = budget > 0 ? Math.min(100, (totSpeso / budget) * 100) : 0;
+  const isClient = window.roleService?.isClient();
+  const projectTitle = document.getElementById('dashboard-project-title');
+  const dashboardSubtitle = document.getElementById('dashboard-subtitle');
+  const roleBadge = document.getElementById('dashboard-role-badge');
+  if (projectTitle) projectTitle.textContent = prog?.nome || 'Nessun progetto selezionato';
+  if (dashboardSubtitle) dashboardSubtitle.textContent = isClient
+    ? 'Stato dei lavori, spese condivise e decisioni che richiedono la tua attenzione.'
+    : 'Controlla budget, attività e prossime scadenze del cantiere.';
+  if (roleBadge) roleBadge.textContent = isClient ? 'Area cliente' : 'Area impresa';
+  document.body.classList.toggle('client-mode', Boolean(isClient));
 
   document.getElementById('dash-budget-totale').textContent = fmtEur(budget);
   document.getElementById('dash-speso').textContent = fmtEur(totSpeso);
@@ -79,9 +89,28 @@ export function renderDashboard() {
   document.getElementById('kpi-corso').textContent = lavori.filter(l => l.stato === 'in_corso').length;
   document.getElementById('kpi-ok').textContent = lavori.filter(l => l.stato === 'completato').length;
   document.getElementById('kpi-spese-n').textContent = spese.length;
+  const kpiLabels = [
+    document.querySelector('#kpi-tot + .kpi-lbl'),
+    document.querySelector('#kpi-corso + .kpi-lbl'),
+    document.querySelector('#kpi-ok + .kpi-lbl'),
+    document.querySelector('#kpi-spese-n + .kpi-lbl')
+  ];
+  const dashboardProgressTitle = document.querySelector('#dashboard-progress-card .card-title');
+  if (isClient) {
+    if (kpiLabels[0]) kpiLabels[0].textContent = 'Attività';
+    if (kpiLabels[1]) kpiLabels[1].textContent = 'In corso';
+    if (kpiLabels[2]) kpiLabels[2].textContent = 'Completate';
+    if (dashboardProgressTitle) dashboardProgressTitle.textContent = 'Avanzamento lavori';
+  } else {
+    if (kpiLabels[0]) kpiLabels[0].textContent = 'Totali';
+    if (kpiLabels[1]) kpiLabels[1].textContent = 'In Corso';
+    if (kpiLabels[2]) kpiLabels[2].textContent = 'Completati';
+    if (kpiLabels[3]) kpiLabels[3].textContent = 'Spese';
+    if (dashboardProgressTitle) dashboardProgressTitle.textContent = '📊 Avanzamento per Categoria';
+  }
 
   // Se è un cliente, mostra la dashboard semplificata
-  if (window.roleService?.isClient()) {
+  if (isClient) {
     renderClientDashboard(prog, lavori, spese, scadenze);
     return;
   }
