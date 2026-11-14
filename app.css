@@ -667,6 +667,12 @@ body.guest-mode #section-impostazioni { display: none !important; }
   color: rgba(255,255,255,0.80); font-size: 12px; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; flex: 1; text-align: center; min-width: 0;
 }
+.demo-banner-link {
+  color: #fff; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+  border-radius: 18px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+  text-decoration: none; white-space: nowrap; flex-shrink: 0;
+}
+.demo-banner-link:hover { background: rgba(255,255,255,.24); }
 
 #app {
   margin-top: var(--banner-h);
@@ -730,6 +736,7 @@ body.theme-dark .footer-link-wa { color: #25D366; }
 /* Mobile: fix sidebar/overlay top */
 @media (max-width: 767px) {
   .demo-banner-text { display: none; }
+  .demo-banner-link { padding: 5px 10px; font-size: 11px; }
   .sidebar {
     top: var(--banner-h) !important;
     height: calc(100vh - var(--banner-h)) !important;

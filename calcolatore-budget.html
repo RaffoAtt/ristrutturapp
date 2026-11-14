@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Calcola il budget disponibile per la ristrutturazione, la riserva imprevisti e il residuo dopo i costi pianificati. Gratuito e senza registrazione.">
+  <meta name="theme-color" content="#f5f7fb">
+  <link rel="canonical" href="https://www.ristruttura.app/calcolatore-budget.html">
+  <title>Calcolatore budget ristrutturazione gratuito | RistrutturaApp</title>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <style>
+    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f5f7fb;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;line-height:1.55}.wrap{width:min(100% - 32px,1020px);margin:auto}.top{padding:22px 0}.top a{color:#235ad1;text-decoration:none;font-weight:750}.hero{padding:38px 0 28px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#315dc5}.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.04em;margin:10px 0 14px;max-width:780px}.hero p{font-size:18px;color:#58647a;max-width:740px;margin:0}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:22px;align-items:start}.card{background:#fff;border:1px solid #e2e7f0;border-radius:18px;padding:24px;box-shadow:0 8px 28px rgba(20,40,80,.05)}h2{font-size:19px;letter-spacing:-.02em;margin:0 0 16px}.field{display:grid;gap:7px;margin:0 0 18px}.field label,.cost-head{font-size:13px;font-weight:700;color:#354258}.field input,.cost-row input{width:100%;min-height:46px;border:1px solid #d8dfeb;border-radius:10px;padding:10px 12px;font:inherit;color:#172033;background:#fff}.field input:focus,.cost-row input:focus{outline:3px solid #dce7ff;border-color:#5680e8}.hint{font-size:12px;color:#78849a;margin-top:-12px;margin-bottom:17px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 10px}.section-head h2{margin:0}.add,.remove{border:0;cursor:pointer;font:inherit;font-weight:700}.add{background:#edf3ff;color:#2457bd;padding:9px 13px;border-radius:9px}.cost-head,.cost-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.62fr) 34px;gap:9px;align-items:center}.cost-head{padding:0 0 7px}.cost-row{margin-bottom:9px}.remove{height:38px;border-radius:9px;color:#68758a;background:#f0f2f6;font-size:19px}.summary{position:sticky;top:18px;background:linear-gradient(145deg,#172a4d,#244b88);color:#fff;border-radius:18px;padding:24px;box-shadow:0 14px 34px rgba(28,57,107,.18)}.summary h2{margin-bottom:5px}.summary-note{font-size:13px;color:#d0dcf1;margin:0 0 18px}.metric{padding:14px 0;border-top:1px solid rgba(255,255,255,.16)}.metric span{display:block;color:#d0dcf1;font-size:13px}.metric strong{display:block;font-size:25px;line-height:1.2;margin-top:3px;overflow-wrap:anywhere}.metric.total strong{font-size:32px}.metric.warning strong{color:#ffce83}.summary-status{font-size:13px;color:#ffce83;margin:12px 0 0;min-height:22px}.privacy{font-size:12px;color:#d0dcf1;margin:15px 0 0}.content{margin:28px 0 60px}.content h2{margin:25px 0 8px}.content p,.content li{color:#566176}.cta{display:inline-flex;margin-top:8px;padding:12px 18px;border-radius:10px;background:#245bd1;color:white;text-decoration:none;font-weight:750}.fine{font-size:12px;color:#78849a}.footer{border-top:1px solid #e2e7f0;padding:18px 0 30px;color:#748097;font-size:13px}.footer a{color:#315dc5}@media(max-width:720px){.hero{padding-top:22px}.layout{grid-template-columns:1fr}.summary{position:static;order:-1}.card{padding:18px}.cost-head,.cost-row{grid-template-columns:minmax(0,1fr) minmax(95px,.62fr) 32px}.metric.total strong{font-size:28px}}
+  </style>
+</head>
+<body>
+  <header class="top wrap"><a href="/" aria-label="RistrutturaApp, pagina iniziale">← RistrutturaApp</a></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Strumento gratuito · senza registrazione</div>
+      <h1>Quanto budget resta per la tua ristrutturazione?</h1>
+      <p>Inserisci il budget disponibile, accantona una riserva per gli imprevisti e confronta i costi che hai già pianificato.</p>
+    </section>
+    <div class="layout">
+      <section class="card" aria-labelledby="input-title">
+        <h2 id="input-title">Imposta il budget</h2>
+        <div class="field"><label for="budget">Budget totale (€)</label><input id="budget" type="number" min="0" step="500" inputmode="decimal" value="60000"></div>
+        <div class="field"><label for="reserve">Riserva imprevisti (%)</label><input id="reserve" type="number" min="0" max="100" step="1" inputmode="decimal" value="10"></div>
+        <p class="hint">La percentuale è modificabile: scegli quella adatta al tuo progetto.</p>
+        <div class="section-head"><h2>Costi pianificati</h2><button type="button" class="add" id="add-cost">+ Aggiungi costo</button></div>
+        <div class="cost-head" aria-hidden="true"><span>Voce</span><span>Importo (€)</span><span></span></div>
+        <div id="costs">
+          <div class="cost-row"><input aria-label="Voce di costo" type="text" placeholder="Es. demolizioni"><input aria-label="Importo in euro" class="amount" type="number" min="0" step="100" inputmode="decimal" placeholder="0"><button class="remove" type="button" aria-label="Rimuovi voce">×</button></div>
+          <div class="cost-row"><input aria-label="Voce di costo" type="text" placeholder="Es. impianti"><input aria-label="Importo in euro" class="amount" type="number" min="0" step="100" inputmode="decimal" placeholder="0"><button class="remove" type="button" aria-label="Rimuovi voce">×</button></div>
+          <div class="cost-row"><input aria-label="Voce di costo" type="text" placeholder="Es. finiture"><input aria-label="Importo in euro" class="amount" type="number" min="0" step="100" inputmode="decimal" placeholder="0"><button class="remove" type="button" aria-label="Rimuovi voce">×</button></div>
+        </div>
+      </section>
+      <aside class="summary" aria-live="polite" aria-labelledby="summary-title">
+        <h2 id="summary-title">Riepilogo</h2><p class="summary-note">Stima aggiornata mentre modifichi i valori.</p>
+        <div class="metric total"><span>Budget totale</span><strong id="out-budget">€ 60.000</strong></div>
+        <div class="metric"><span>Riserva imprevisti</span><strong id="out-reserve">€ 6.000</strong></div>
+        <div class="metric"><span>Disponibile per i lavori</span><strong id="out-available">€ 54.000</strong></div>
+        <div class="metric"><span>Costi pianificati</span><strong id="out-planned">€ 0</strong></div>
+        <div class="metric"><span>Residuo dopo i costi</span><strong id="out-residual">€ 54.000</strong></div>
+        <p class="summary-status" id="status"></p>
+        <p class="privacy">I calcoli avvengono in questa pagina. I valori non vengono salvati né inviati.</p>
+      </aside>
+    </div>
+    <article class="content">
+      <h2>Come usare il calcolatore</h2>
+      <p>Indica il budget che vuoi destinare al progetto e la riserva che desideri tenere da parte. Aggiungi le principali voci di spesa che hai già preventivato: il riepilogo confronta la loro somma con il budget disponibile dopo la riserva.</p>
+      <p>Il calcolo usato è semplice: <strong>budget lavori = budget totale − riserva</strong>. Per esempio, con un budget ipotetico di €60.000 e una riserva impostata al 10%, la riserva è €6.000 e il budget indicativo per i lavori è €54.000. L'esempio illustra solo il funzionamento dello strumento; non indica quanto dovrebbe costare una ristrutturazione.</p>
+      <h2>Come preparare un elenco dei costi</h2>
+      <p>Parti dalle voci già presenti nei preventivi e nel computo metrico. Puoi organizzarle per fase o categoria, ad esempio demolizioni, opere murarie, impianti e finiture. Se il preventivo contiene già una voce complessiva, evita di inserire anche le sue sottovoci: altrimenti il totale verrebbe contato due volte.</p>
+      <p>Separa gli importi confermati dalle stime ancora da verificare. Controlla cosa comprende ciascun preventivo e annota separatamente eventuali voci escluse, come pratiche, progettazione, forniture o smaltimento, quando non sono già incluse. Il calcolatore considera soltanto gli importi che inserisci e non può rilevare omissioni o sovrapposizioni.</p>
+      <h2>Come leggere il residuo</h2>
+      <p>Un residuo positivo significa che le voci inserite rientrano nella quota disponibile impostata. Non significa che il progetto sia completo: aggiungi le voci mancanti e aggiorna i valori quando ricevi preventivi più precisi. Un residuo negativo segnala invece che gli importi pianificati superano la quota destinata ai lavori; puoi rivedere le priorità o verificare budget e preventivi con i professionisti coinvolti.</p>
+      <p>La riserva è una scelta di pianificazione personale. Puoi modificarne la percentuale in base allo stato dell'immobile, al livello di dettaglio dei preventivi e alle indicazioni dei professionisti. Non esiste una percentuale valida per ogni cantiere.</p>
+      <h2>Domande frequenti</h2>
+      <p><strong>Il calcolatore salva i miei importi?</strong><br>I calcoli avvengono nella pagina aperta sul tuo dispositivo. Non vengono salvati o inviati da questo strumento.</p>
+      <p><strong>Il risultato è un preventivo o una valutazione tecnica?</strong><br>No. È un riepilogo aritmetico dei valori inseriti da te, non stima i prezzi di mercato e non sostituisce un computo metrico o un preventivo professionale.</p>
+      <p><strong>Quali costi devo includere?</strong><br>Usa i documenti e le voci pertinenti al tuo progetto. Verifica con i professionisti le inclusioni e le esclusioni per non omettere spese o conteggiare due volte la stessa lavorazione.</p>
+      <h2>Organizza poi il progetto</h2>
+      <p>Con RistrutturaApp puoi tenere insieme lavori, spese, fornitori, computo e documenti condivisi con il cliente, con un unico spazio per seguire l'avanzamento.</p>
+      <a class="cta" href="/">Apri RistrutturaApp gratis</a>
+    </article>
+  </main>
+  <footer class="footer"><div class="wrap">© 2026 RistrutturaApp · <a href="/">Gestionale gratuito per ristrutturazioni</a></div></footer>
+  <script>
+    (() => {
+      const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+      const costs = document.getElementById('costs');
+      const render = () => {
+        const budget = Math.max(0, Number(document.getElementById('budget').value) || 0);
+        const pct = Math.min(100, Math.max(0, Number(document.getElementById('reserve').value) || 0));
+        const reserve = budget * pct / 100;
+        const available = budget - reserve;
+        const planned = [...costs.querySelectorAll('.amount')].reduce((sum, input) => sum + Math.max(0, Number(input.value) || 0), 0);
+        const residual = available - planned;
+        document.getElementById('out-budget').textContent = euro.format(budget);
+        document.getElementById('out-reserve').textContent = euro.format(reserve);
+        document.getElementById('out-available').textContent = euro.format(available);
+        document.getElementById('out-planned').textContent = euro.format(planned);
+        document.getElementById('out-residual').textContent = euro.format(residual);
+        document.getElementById('out-residual').parentElement.classList.toggle('warning', residual < 0);
+        document.getElementById('status').textContent = residual < 0 ? `I costi superano il budget per i lavori di ${euro.format(Math.abs(residual))}.` : '';
+      };
+      document.querySelectorAll('#budget,#reserve').forEach(input => input.addEventListener('input', render));
+      costs.addEventListener('input', render);
+      costs.addEventListener('click', event => {
+        const button = event.target.closest('.remove');
+        if (!button) return;
+        if (costs.querySelectorAll('.cost-row').length > 1) button.closest('.cost-row').remove();
+        else button.closest('.cost-row').querySelectorAll('input').forEach(input => input.value = '');
+        render();
+      });
+      document.getElementById('add-cost').addEventListener('click', () => {
+        const row = document.createElement('div'); row.className = 'cost-row';
+        row.innerHTML = '<input aria-label="Voce di costo" type="text" placeholder="Es. nuova voce"><input aria-label="Importo in euro" class="amount" type="number" min="0" step="100" inputmode="decimal" placeholder="0"><button class="remove" type="button" aria-label="Rimuovi voce">×</button>';
+        costs.append(row); row.querySelector('input').focus();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
