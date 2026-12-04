@@ -6,9 +6,13 @@
 //   ALLOWED_ORIGINS         (facoltativa) domini extra ammessi, separati da virgola
 //                           es. "https://www.ristruttura.app,https://ristruttura.app"
 //   GEMINI_ALLOWED_MODELS   (facoltativa) modelli ammessi, separati da virgola
+//   GEMINI_FALLBACK_MODELS  (facoltativa) modelli da provare, in ordine, se quello
+//                           richiesto è sovraccarico (503/429) o non esiste più (404)
 
 const MAX_PROMPT_CHARS = 20000;   // il client invia al massimo ~16.000 caratteri
 const MODEL_RE = /^gemini-[a-z0-9.\-]{1,40}$/i;
+const DEFAULT_FALLBACKS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+const RETRY_STATUSES = [404, 429, 503];
 
 function allowedOrigin(req) {
   const origin = req.headers.origin;
@@ -53,18 +57,31 @@ module.exports = async function handler(req, res) {
       return res.status(413).json({ error: 'Testo troppo lungo: massimo ' + MAX_PROMPT_CHARS + ' caratteri' });
     }
 
-    // Endpoint Gemini generateContent — chiave passata come query param
-    // (più compatibile rispetto all'header x-goog-api-key in alcuni ambienti)
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const fallbacks = (process.env.GEMINI_FALLBACK_MODELS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const candidates = [...new Set([model, ...(fallbacks.length ? fallbacks : DEFAULT_FALLBACKS)])]
+      .filter(m => MODEL_RE.test(m));
 
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
-
-    const data = await response.json();
-    return res.status(response.status).json(data);
+    // Prova il modello richiesto; se Google è sovraccarico o il modello è stato
+    // ritirato, passa al successivo. Le risposte 503/429 arrivano in pochi istanti.
+    let status = 502, data = { error: { message: 'Nessun modello disponibile' } };
+    for (const m of candidates) {
+      // Endpoint Gemini generateContent — chiave passata come query param
+      // (più compatibile rispetto all'header x-goog-api-key in alcuni ambienti)
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      status = response.status;
+      data = await response.json().catch(() => ({}));
+      if (!RETRY_STATUSES.includes(status)) {
+        res.setHeader('X-Gemini-Model', m);
+        break;
+      }
+      console.warn(`gemini proxy: ${m} ha risposto ${status}, provo il modello successivo`);
+    }
+    return res.status(status).json(data);
   } catch (err) {
     console.error('gemini proxy:', err);
     return res.status(500).json({ error: 'Errore nella chiamata al servizio AI' });
