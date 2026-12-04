@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Ristruttura" />
-  <meta name="theme-color" content="#007AFF" />
+  <meta name="theme-color" content="#1C2321" />
   <title>RistrutturaApp — Gestionale Cantieri con AI</title>
 
   <!-- SEO -->
@@ -67,9 +67,12 @@
     gtag('config', 'AW-578462758');
   </script>
   <!-- =========================================================== -->
-
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" />
   <link rel="stylesheet" href="app.css" />
   <link rel="stylesheet" href="mobile.css" />
   <!-- Vercel Web Analytics per sito statico HTML -->
@@ -82,76 +85,106 @@
 </head>
 <body>
 
-<!-- DEMO BANNER -->
+<!-- ===== ICONE (sprite SVG) ===== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11"/><path d="M4 18h2.5"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></symbol>
+  <symbol id="i-hardhat" viewBox="0 0 24 24"><path d="M3 18h18"/><path d="M5 18v-3a7 7 0 0 1 14 0v3"/><path d="M10 9V5.5h4V9"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.3 18.7z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3 14 21l-4-7-7-4z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/></symbol>
+</svg>
+
+<!-- PROMO -->
 <div id="demo-banner">
-  <span class="demo-tag">GRATIS</span>
-  <span class="demo-banner-text">Gestisci il cantiere e tieni sotto controllo il budget, senza configurazioni su misura.</span>
-  <a class="demo-banner-link" href="/calcolatore-budget.html">Calcola il budget</a>
+  <span class="demo-banner-text">Stai valutando i lavori? Calcola budget e riserva per gli imprevisti in un minuto.</span>
+  <a class="demo-banner-link" href="/calcolatore-budget.html"><svg class="ic" aria-hidden="true"><use href="#i-calc"/></svg>Calcolatore gratuito</a>
 </div>
 
 <!-- SPLASH -->
-<div id="splash-screen">
+<div id="splash-screen" aria-hidden="true">
   <div class="splash-content">
-    <div class="splash-icon"><img src="logo.png" alt="RistrutturaApp" class="splash-logo" /></div>
-    <h1>RistrutturaApp</h1>
-    <p>Gestione Lavori e Cantieri</p>
+    <img src="icons/icon-192.png" alt="" class="splash-logo" data-app-logo />
     <div class="splash-loader"><div></div></div>
   </div>
 </div>
 
-<!-- LOGIN CONTAINER (overlay modale) -->
-<div id="login-container" class="hidden" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:1000;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;" onclick="if(event.target===this)hideLoginUI()">
-  <div class="login-wrapper" style="position:relative;max-height:90vh;overflow-y:auto;width:100%;max-width:420px;">
-    <button onclick="hideLoginUI()" style="position:absolute;top:12px;right:12px;background:none;border:none;font-size:22px;cursor:pointer;color:#999;line-height:1;z-index:10;">✕</button>
+<!-- ===== ACCESSO / REGISTRAZIONE ===== -->
+<div id="login-container" class="modal-overlay login-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <div class="login-wrapper">
+    <button type="button" class="modal-close login-close" onclick="hideLoginUI()" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>
     <div class="login-header">
-      <div class="login-icon"><img src="logo.png" alt="RistrutturaApp" class="login-logo" /></div>
-      <h1>RistrutturaApp</h1>
-      <p>Gestione Ristrutturazioni</p>
+      <img src="icons/icon-192.png" alt="" class="login-logo" data-app-logo />
+      <h1 id="login-title" data-app-name>RistrutturaApp</h1>
+      <p>Salva i tuoi cantieri online e ritrovali su ogni dispositivo.</p>
     </div>
 
     <!-- BANNER INVITO (visibile solo quando si accede via link invito) -->
     <div id="invite-banner" style="display:none;"></div>
 
-    <!-- LOGIN FORM -->
     <form id="login-form" class="login-form" onsubmit="event.preventDefault(); handleSignIn()">
       <div class="form-group">
-        <label>Email</label>
-        <input type="email" id="login-email" class="form-input" placeholder="tu@esempio.it" required />
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" class="form-input" placeholder="nome@impresa.it" autocomplete="email" required />
       </div>
       <div class="form-group">
-        <label>Password</label>
-        <input type="password" id="login-password" class="form-input" placeholder="••••••" required />
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" class="form-input" autocomplete="current-password" required />
       </div>
-      <button type="submit" class="btn-primary full-btn">🔓 Accedi</button>
+      <button type="submit" class="btn-primary full-btn">Accedi</button>
+      <p class="login-switch">Non hai ancora un account? <button type="button" class="inline-link" onclick="toggleAuthMode()">Registrati gratis</button></p>
     </form>
 
-    <!-- SIGNUP FORM (visibile solo via link invito) -->
     <form id="signup-form" class="login-form hidden" onsubmit="event.preventDefault(); handleSignUp()">
       <div class="form-group">
-        <label>Email</label>
-        <input type="email" id="signup-email" class="form-input" placeholder="tu@esempio.it" required />
+        <label for="signup-email">Email</label>
+        <input type="email" id="signup-email" class="form-input" placeholder="nome@impresa.it" autocomplete="email" required />
       </div>
       <div class="form-group">
-        <label>Password</label>
-        <input type="password" id="signup-password" class="form-input" placeholder="Almeno 6 caratteri" required />
+        <label for="signup-password">Password</label>
+        <input type="password" id="signup-password" class="form-input" autocomplete="new-password" minlength="6" aria-describedby="pw-hint" required />
+        <p class="field-hint" id="pw-hint">Almeno 6 caratteri.</p>
       </div>
       <div class="form-group">
-        <label>Conferma Password</label>
-        <input type="password" id="signup-password-confirm" class="form-input" placeholder="Ripeti password" required />
+        <label for="signup-password-confirm">Ripeti la password</label>
+        <input type="password" id="signup-password-confirm" class="form-input" autocomplete="new-password" required />
       </div>
-      <div class="form-group" style="margin:12px 0;">
-        <label style="display:flex;align-items:flex-start;font-size:13px;font-weight:normal;">
-          <input type="checkbox" id="signup-consent" style="margin-top:4px;margin-right:8px;flex-shrink:0;" />
-          <span>Ho letto e accetto i
-            <a href="#" onclick="event.preventDefault();showLegalModal('terms')" style="color:#007AFF;text-decoration:underline;">Termini di Servizio</a>
-            e la
-            <a href="#" onclick="event.preventDefault();showLegalModal('privacy')" style="color:#007AFF;text-decoration:underline;">Privacy Policy</a>
-          </span>
-        </label>
-      </div>
-      <button type="submit" class="btn-primary full-btn">✍️ Registrati</button>
-      <div class="login-divider">oppure</div>
-      <button type="button" class="btn-outline full-btn" onclick="toggleAuthMode()">🔓 Accedi</button>
+      <label class="check-row" for="signup-consent">
+        <input type="checkbox" id="signup-consent" />
+        <span>Ho letto e accetto i
+          <button type="button" class="inline-link" onclick="showLegalModal('terms')">Termini di servizio</button>
+          e la
+          <button type="button" class="inline-link" onclick="showLegalModal('privacy')">Privacy policy</button></span>
+      </label>
+      <button type="submit" class="btn-primary full-btn">Crea account</button>
+      <p class="login-switch">Hai già un account? <button type="button" class="inline-link" onclick="toggleAuthMode()">Accedi</button></p>
     </form>
 
     <div class="login-footer">
@@ -160,659 +193,674 @@
   </div>
 </div>
 
-<!-- APP -->
+<!-- ===== APP ===== -->
 <div id="app" class="hidden">
 
-  <!-- SIDEBAR FISSA (Desktop) -->
-  <aside id="sidebar" class="sidebar sidebar-desktop">
+  <aside id="sidebar" class="sidebar sidebar-desktop" aria-label="Menu principale">
     <div class="sidebar-header">
-      <div class="sidebar-logo"><img src="logo.png" alt="RistrutturaApp" class="sidebar-logo-img" /></div>
-      <div>
-        <h2>RistrutturaApp</h2>
-        <p class="sidebar-sub">Gestione Ristrutturazioni</p>
+      <img src="icons/icon-192.png" alt="" class="sidebar-logo-img" data-app-logo />
+      <div class="sidebar-brand-text">
+        <h2 data-app-name>RistrutturaApp</h2>
+        <p class="sidebar-sub" data-app-subtitle>Gestione Ristrutturazioni</p>
       </div>
     </div>
 
-    <!-- AUTH SECTION -->
-    <div class="sidebar-section sidebar-auth">
-      <div class="sidebar-label">Account</div>
-      <div id="auth-status-sidebar">
-        <button class="btn-auth" onclick="showLoginUI()">🔓 Accedi</button>
-        <button class="btn-auth" onclick="showSignUpUI()" style="margin-top:8px;">✍️ Registrati</button>
+    <div class="sidebar-section sidebar-project">
+      <div class="sidebar-label">Cantiere</div>
+      <div id="progetto-attivo-name" class="progetto-badge">Nessun progetto</div>
+      <div id="sidebar-project-list-section">
+        <details class="project-switch">
+          <summary>Cambia progetto</summary>
+          <ul id="progetti-list" class="project-list"></ul>
+          <button type="button" class="sidebar-new-btn" onclick="showModal('modal-progetto')"><svg class="ic"><use href="#i-plus"/></svg>Nuovo progetto</button>
+        </details>
       </div>
-      <div id="auth-user-info" style="display:none;">
-        <div class="user-info-box">
-          <div class="user-avatar">👤</div>
-          <div class="user-details">
-            <div class="user-email" id="sidebar-user-email">utente@esempio.it</div>
-            <button class="btn-logout" onclick="handleSignOut()">🚪 Logout</button>
+    </div>
+
+    <nav class="sidebar-section sidebar-nav" aria-label="Sezioni">
+      <ul class="nav-list">
+        <li><button type="button" class="nav-item active" id="nav-dashboard-sidebar" data-nav="dashboard" onclick="showSection('dashboard')"><svg class="ic"><use href="#i-home"/></svg><span class="nav-label">Panoramica</span></button></li>
+        <li><button type="button" class="nav-item" id="nav-lavori-sidebar" data-nav="lavori" onclick="showSection('lavori')"><svg class="ic"><use href="#i-tasks"/></svg><span class="nav-label">Lavori</span></button></li>
+        <li><button type="button" class="nav-item" id="nav-spese-sidebar" data-nav="spese" onclick="showSection('spese')"><svg class="ic"><use href="#i-receipt"/></svg><span class="nav-label">Spese</span></button></li>
+        <li><button type="button" class="nav-item" id="nav-scadenze-sidebar" data-nav="scadenze" onclick="showSection('scadenze')"><svg class="ic"><use href="#i-calendar"/></svg><span class="nav-label">Scadenze</span></button></li>
+        <li><button type="button" class="nav-item" id="nav-computo-sidebar" data-nav="computo" onclick="showSection('computo')"><svg class="ic"><use href="#i-ruler"/></svg><span class="nav-label">Computo metrico</span></button></li>
+        <li><button type="button" class="nav-item" id="nav-fornitori-sidebar" data-nav="fornitori" onclick="showSection('fornitori')"><svg class="ic"><use href="#i-hardhat"/></svg><span class="nav-label">Fornitori</span></button></li>
+        <li><button type="button" class="nav-item" id="nav-documenti-sidebar" data-nav="documenti" onclick="showSection('documenti')"><svg class="ic"><use href="#i-folder"/></svg><span class="nav-label">Documenti</span></button></li>
+      </ul>
+      <ul class="nav-list nav-list-secondary">
+        <li><button type="button" class="nav-item" id="nav-impostazioni-sidebar" data-nav="impostazioni" onclick="showSection('impostazioni')"><svg class="ic"><use href="#i-settings"/></svg><span class="nav-label">Impostazioni</span></button></li>
+        <li><button type="button" class="nav-item" id="nav-contatti-sidebar" data-nav="contatti" onclick="showSection('contatti')"><svg class="ic"><use href="#i-help"/></svg><span class="nav-label">Assistenza</span></button></li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-tools">
+        <button type="button" class="tool-btn" id="theme-toggle-btn" onclick="window.toggleThemeManual && window.toggleThemeManual()">
+          <svg class="ic" id="theme-toggle-icon"><use href="#i-moon"/></svg><span id="theme-toggle-label">Tema scuro</span>
+        </button>
+        <button type="button" class="tool-btn icon-only" onclick="exportAllData()" title="Scarica un backup dei dati" aria-label="Esporta backup"><svg class="ic"><use href="#i-download"/></svg></button>
+        <button type="button" class="tool-btn icon-only" onclick="triggerImportBackup()" title="Ripristina da un backup" aria-label="Importa backup"><svg class="ic"><use href="#i-upload"/></svg></button>
+      </div>
+      <input type="file" id="import-backup-input" accept=".json" hidden onchange="importBackup(event)" />
+
+      <div class="sidebar-auth">
+        <div id="auth-status-sidebar">
+          <p class="sidebar-auth-hint">Dati salvati solo su questo browser.</p>
+          <div class="sidebar-auth-actions">
+            <button type="button" class="btn-signal btn-sm" onclick="showLoginUI()">Accedi</button>
+            <button type="button" class="btn-ghost-dark btn-sm" onclick="showSignUpUI()">Registrati</button>
+          </div>
+        </div>
+        <div id="auth-user-info" style="display:none;">
+          <div class="user-info-box">
+            <div class="user-avatar"><svg class="ic"><use href="#i-user"/></svg></div>
+            <div class="user-details">
+              <div class="user-email" id="sidebar-user-email">utente@esempio.it</div>
+              <div class="sync-status" id="sync-status" data-state="idle" aria-live="polite"></div>
+            </div>
+            <button type="button" class="tool-btn icon-only btn-logout" onclick="handleSignOut()" title="Esci" aria-label="Esci"><svg class="ic"><use href="#i-logout"/></svg></button>
           </div>
         </div>
       </div>
     </div>
-
-    <hr class="sidebar-divider" />
-
-    <!-- THEME TOGGLE -->
-    <div class="sidebar-section">
-      <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="window.toggleThemeManual && window.toggleThemeManual()">
-        <span class="theme-toggle-icon" id="theme-toggle-icon">🌙</span>
-        <span id="theme-toggle-label">Tema scuro</span>
-      </button>
-    </div>
-
-    <hr class="sidebar-divider" />
-
-    <!-- NAVIGATION MENU -->
-    <div class="sidebar-section sidebar-nav">
-      <div class="sidebar-label">Navigazione</div>
-      <ul class="sidebar-list nav-list">
-        <li class="nav-item active" id="nav-dashboard-sidebar" onclick="showSection('dashboard')"><span>🏠</span> Home</li>
-        <li class="nav-item" id="nav-lavori-sidebar" onclick="showSection('lavori')"><span>🔨</span> Lavori</li>
-        <li class="nav-item" id="nav-spese-sidebar" onclick="showSection('spese')"><span>💸</span> Spese</li>
-        <li class="nav-item" id="nav-computo-sidebar" onclick="showSection('computo')"><span>📄</span> Computo</li>
-        <li class="nav-item" id="nav-fornitori-sidebar" onclick="showSection('fornitori')"><span>👷</span> Fornitori</li>
-        <li class="nav-item" id="nav-scadenze-sidebar" onclick="showSection('scadenze')"><span>📅</span> Scadenze</li>
-        <li class="nav-item" id="nav-documenti-sidebar" onclick="showSection('documenti')"><span>📁</span> Documenti</li>
-        <li class="nav-item" id="nav-contatti-sidebar" onclick="showSection('contatti')"><span>📬</span> Contatti</li>
-      </ul>
-    </div>
-
-    <hr class="sidebar-divider" />
-
-    <div class="sidebar-section">
-      <div class="sidebar-label">PROGETTO ATTIVO</div>
-      <div id="progetto-attivo-name" class="progetto-badge">Nessun progetto</div>
-    </div>
-    <div class="sidebar-section" id="sidebar-project-list-section">
-      <div class="sidebar-label">I MIEI PROGETTI</div>
-      <ul id="progetti-list" class="sidebar-list"></ul>
-      <button class="sidebar-new-btn" onclick="showModal('modal-progetto')">+ Nuovo Progetto</button>
-    </div>
-    <div class="sidebar-section">
-      <div class="sidebar-label">ALTRO</div>
-      <ul class="sidebar-list">
-        <li onclick="showSection('impostazioni')"><span>⚙️</span> Impostazioni</li>
-        <li onclick="exportAllData()"><span>📤</span> Esporta Backup</li>
-        <li onclick="triggerImportBackup()"><span>📥</span> Importa Backup</li>
-      </ul>
-    </div>
-    <input type="file" id="import-backup-input" accept=".json" style="display:none" onchange="importBackup(event)" />
   </aside>
 
-  <!-- TOP BAR (visibile su mobile) -->
+  <!-- TOP BAR (mobile) -->
   <header class="top-bar">
-    <button class="hamburger-btn" onclick="toggleSidebar()" aria-label="Apri menu">
-      <span></span><span></span><span></span>
-    </button>
-    <span class="top-bar-title" id="page-title">Home</span>
-    <button class="top-bar-action" onclick="handleAddBtn()" aria-label="Aggiungi">+</button>
+    <button type="button" class="hamburger-btn" onclick="toggleSidebar()" aria-label="Apri menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+    <div class="top-bar-titles">
+      <span class="top-bar-title" id="page-title">Panoramica</span>
+      <button type="button" class="top-bar-project" id="topbar-project" onclick="openMoreSheet()">Nessun progetto</button>
+    </div>
+    <button type="button" class="top-bar-action" onclick="handleAddBtn()" aria-label="Aggiungi"><svg class="ic"><use href="#i-plus"/></svg></button>
   </header>
 
-  <!-- SIDEBAR OVERLAY (Mobile) -->
   <div id="sidebar-overlay" class="sidebar-overlay hidden" onclick="closeSidebar()"></div>
 
-  <!-- MAIN -->
-  <main class="main-content">
+  <main class="main-content" id="main">
 
-    <!-- ===== DASHBOARD ===== -->
-    <section id="section-dashboard" class="section active">
+    <!-- ===== PANORAMICA ===== -->
+    <section id="section-dashboard" class="section active" aria-labelledby="dashboard-project-title">
       <div class="section-scroll">
         <header class="section-heading">
           <div>
-            <p class="section-eyebrow" id="dashboard-eyebrow">PANORAMICA CANTIERE</p>
             <h1 id="dashboard-project-title">Il tuo progetto</h1>
-            <p class="section-heading-subtitle" id="dashboard-subtitle">Budget, attività e prossime scadenze in un unico posto.</p>
+            <p class="section-heading-subtitle" id="dashboard-subtitle">Budget, lavori e scadenze del cantiere.</p>
           </div>
-          <span class="dashboard-status" id="dashboard-role-badge">Area impresa</span>
+          <div class="heading-actions">
+            <span class="dashboard-status" id="dashboard-role-badge">Area impresa</span>
+            <button type="button" class="btn-primary page-action" onclick="openModalSpesa()"><svg class="ic"><use href="#i-plus"/></svg>Registra spesa</button>
+          </div>
         </header>
-        <div class="card card-hero">
-          <div class="hero-top">
-            <div>
-              <div class="hero-label">Budget Totale Progetto</div>
+
+        <!-- Primo avvio: nessun progetto -->
+        <div class="onboarding" id="dash-onboarding">
+          <div class="onboarding-plan" aria-hidden="true">
+            <!-- Pianta stilizzata: due vani, una porta, una quota -->
+            <svg viewBox="0 0 280 220" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#fff" stroke-linecap="square">
+              <path d="M56 44h168v124H56z" stroke-width="5" stroke-opacity=".9"/>
+              <path d="M150 44v46M150 122v46" stroke-width="3.5" stroke-opacity=".9"/>
+              <path d="M150 90a32 32 0 0 1 32 32" stroke-width="1.2" stroke-opacity=".6" stroke-dasharray="3 3"/>
+              <path d="M150 90h32" stroke-width="1.5" stroke-opacity=".75"/>
+              <path d="M56 188h168M56 182v12M224 182v12" stroke-width="1.2" stroke-opacity=".7"/>
+              <rect x="92" y="78" width="26" height="26" fill="#F2B300" stroke="none"/>
+            </svg>
+          </div>
+          <div class="onboarding-body">
+            <h2>Apri il tuo primo cantiere</h2>
+            <p>Dai un nome al progetto e inserisci il budget: da lì potrai registrare lavori, spese e scadenze, e invitare il cliente a seguire l'avanzamento.</p>
+            <div class="onboarding-actions">
+              <button type="button" class="btn-primary" onclick="showModal('modal-progetto')"><svg class="ic"><use href="#i-plus"/></svg>Crea progetto</button>
+              <a class="btn-secondary" href="/calcolatore-budget.html"><svg class="ic"><use href="#i-calc"/></svg>Stima prima il budget</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card card-hero">
+            <div class="hero-top">
+              <div class="hero-label">Budget del progetto</div>
               <div class="hero-amount" id="dash-budget-totale">€ 0,00</div>
             </div>
-            <div class="hero-icon-big">💰</div>
-          </div>
-          <div class="hero-row">
-            <div class="hero-stat">
-              <div class="hero-stat-label">Speso</div>
-              <div class="hero-stat-val red" id="dash-speso">€ 0,00</div>
+            <div class="budget-meter" role="progressbar" aria-label="Budget speso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="budget-bar-wrap"><div class="budget-bar-fill" id="dash-bar-fill" style="width:0%"></div></div>
+              <div class="budget-bar-label" id="dash-bar-label">0% del budget speso</div>
             </div>
-            <div class="hero-stat">
-              <div class="hero-stat-label">Residuo</div>
-              <div class="hero-stat-val green" id="dash-residuo">€ 0,00</div>
+            <dl class="hero-row">
+              <div class="hero-stat"><dt class="hero-stat-label">Speso</dt><dd class="hero-stat-val" id="dash-speso">€ 0,00</dd></div>
+              <div class="hero-stat"><dt class="hero-stat-label">Residuo</dt><dd class="hero-stat-val" id="dash-residuo">€ 0,00</dd></div>
+              <div class="hero-stat"><dt class="hero-stat-label">Preventivi lavori</dt><dd class="hero-stat-val" id="dash-preventivo">€ 0,00</dd></div>
+            </dl>
+          </div>
+
+          <div class="kpi-grid">
+            <button type="button" class="kpi-card" onclick="showSection('lavori')"><span class="kpi-val" id="kpi-tot">0</span><span class="kpi-lbl">Lavori</span></button>
+            <button type="button" class="kpi-card" onclick="showSection('lavori')"><span class="kpi-val orange" id="kpi-corso">0</span><span class="kpi-lbl">In corso</span></button>
+            <button type="button" class="kpi-card" onclick="showSection('lavori')"><span class="kpi-val green" id="kpi-ok">0</span><span class="kpi-lbl">Completati</span></button>
+            <button type="button" class="kpi-card" onclick="showSection('spese')"><span class="kpi-val" id="kpi-spese-n">0</span><span class="kpi-lbl">Spese</span></button>
+          </div>
+
+          <div class="card dashboard-card-progress" id="dashboard-progress-card">
+            <div class="card-header"><h2 class="card-title">Avanzamento per categoria</h2></div>
+            <div id="dash-cat-progress"></div>
+          </div>
+
+          <div class="card dashboard-card-deadlines" id="dashboard-deadlines-card">
+            <div class="card-header">
+              <h2 class="card-title">Prossime scadenze</h2>
+              <button type="button" class="card-link" onclick="showSection('scadenze')">Tutte</button>
             </div>
-            <div class="hero-stat">
-              <div class="hero-stat-label">Preventivo</div>
-              <div class="hero-stat-val blue" id="dash-preventivo">€ 0,00</div>
+            <div id="dash-scadenze"></div>
+          </div>
+
+          <div class="card dashboard-card-chart" id="dashboard-category-chart-card">
+            <div class="card-header">
+              <h2 class="card-title">Dove vanno i soldi</h2>
+              <label class="sr-only" for="chart-period">Periodo</label>
+              <select id="chart-period" class="card-select" onchange="renderDashboard()">
+                <option value="all">Dall'inizio</option>
+                <option value="month">Questo mese</option>
+                <option value="week">Ultimi 7 giorni</option>
+              </select>
             </div>
+            <div class="chart-wrap"><canvas id="chart-spese-cat" aria-label="Spese per categoria" role="img"></canvas></div>
           </div>
-          <div class="budget-bar-wrap">
-            <div class="budget-bar-fill" id="dash-bar-fill" style="width:0%"></div>
-          </div>
-          <div class="budget-bar-label" id="dash-bar-label">0% del budget utilizzato</div>
-        </div>
 
-        <div class="kpi-grid">
-          <div class="kpi-card" onclick="showSection('lavori')">
-            <div class="kpi-icon">📋</div>
-            <div class="kpi-val" id="kpi-tot">0</div>
-            <div class="kpi-lbl">Totali</div>
+          <div class="card dashboard-card-expenses" id="dashboard-expenses-card">
+            <div class="card-header">
+              <h2 class="card-title">Ultime spese</h2>
+              <button type="button" class="card-link" onclick="showSection('spese')">Tutte</button>
+            </div>
+            <div id="dash-ultime-spese"></div>
           </div>
-          <div class="kpi-card" onclick="showSection('lavori')">
-            <div class="kpi-icon">🔨</div>
-            <div class="kpi-val orange" id="kpi-corso">0</div>
-            <div class="kpi-lbl">In Corso</div>
-          </div>
-          <div class="kpi-card" onclick="showSection('lavori')">
-            <div class="kpi-icon">✅</div>
-            <div class="kpi-val green" id="kpi-ok">0</div>
-            <div class="kpi-lbl">Completati</div>
-          </div>
-          <div class="kpi-card" onclick="showSection('spese')">
-            <div class="kpi-icon">🧾</div>
-            <div class="kpi-val blue" id="kpi-spese-n">0</div>
-            <div class="kpi-lbl">Spese</div>
+
+          <div class="card dashboard-card-trend" id="dashboard-trend-card">
+            <div class="card-header"><h2 class="card-title">Spese mese per mese</h2></div>
+            <div class="chart-wrap"><canvas id="chart-andamento" aria-label="Andamento mensile delle spese" role="img"></canvas></div>
           </div>
         </div>
-
-        <div class="card dashboard-card-progress" id="dashboard-progress-card">
-          <div class="card-header">
-            <span class="card-title">📊 Avanzamento per Categoria</span>
-          </div>
-          <div id="dash-cat-progress"></div>
-        </div>
-
-        <div class="card dashboard-card-chart" id="dashboard-category-chart-card">
-          <div class="card-header">
-            <span class="card-title">💸 Spese per Categoria</span>
-            <select id="chart-period" class="card-select" onchange="renderDashboard()">
-              <option value="all">Tutto</option>
-              <option value="month">Mese corrente</option>
-              <option value="week">Settimana</option>
-            </select>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="chart-spese-cat"></canvas>
-          </div>
-        </div>
-
-        <div class="card dashboard-card-trend" id="dashboard-trend-card">
-          <div class="card-header">
-            <span class="card-title">📈 Andamento Spese</span>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="chart-andamento"></canvas>
-          </div>
-        </div>
-
-        <div class="card dashboard-card-deadlines" id="dashboard-deadlines-card">
-          <div class="card-header">
-            <span class="card-title">⏰ Prossime Scadenze</span>
-            <button class="card-link" onclick="showSection('scadenze')">Vedi tutte</button>
-          </div>
-          <div id="dash-scadenze"></div>
-        </div>
-
-        <div class="card dashboard-card-expenses" id="dashboard-expenses-card">
-          <div class="card-header">
-            <span class="card-title">🧾 Ultime Spese</span>
-            <button class="card-link" onclick="showSection('spese')">Vedi tutte</button>
-          </div>
-          <div id="dash-ultime-spese"></div>
-        </div>
-
-        <div style="height:90px"></div>
       </div>
     </section>
 
     <!-- ===== LAVORI ===== -->
-    <section id="section-lavori" class="section">
+    <section id="section-lavori" class="section" aria-labelledby="h-lavori">
       <div class="section-scroll">
-        <div class="search-bar-wrap">
-          <input type="text" id="lavori-search" placeholder="🔍  Cerca lavoro..." class="search-input" oninput="renderLavori()" />
-        </div>
-        <div class="filter-chips">
-          <button class="chip active" onclick="setLavoriFilter('all',this)">Tutti</button>
-          <button class="chip" onclick="setLavoriFilter('da_fare',this)">Da fare</button>
-          <button class="chip" onclick="setLavoriFilter('in_corso',this)">In corso</button>
-          <button class="chip" onclick="setLavoriFilter('completato',this)">Completati</button>
-          <button class="chip" onclick="setLavoriFilter('sospeso',this)">Sospesi</button>
+        <header class="page-head">
+          <h1 id="h-lavori">Lavori</h1>
+          <button type="button" class="btn-primary page-action" onclick="handleAddBtn()"><svg class="ic"><use href="#i-plus"/></svg>Nuovo lavoro</button>
+        </header>
+        <div class="list-toolbar">
+          <div class="search-bar-wrap">
+            <svg class="ic"><use href="#i-search"/></svg>
+            <input type="search" id="lavori-search" placeholder="Cerca un lavoro" aria-label="Cerca un lavoro" class="search-input" oninput="renderLavori()" />
+          </div>
+          <div class="filter-chips" role="group" aria-label="Filtra per stato">
+            <button type="button" class="chip active" onclick="setLavoriFilter('all',this)">Tutti</button>
+            <button type="button" class="chip" onclick="setLavoriFilter('da_fare',this)">Da fare</button>
+            <button type="button" class="chip" onclick="setLavoriFilter('in_corso',this)">In corso</button>
+            <button type="button" class="chip" onclick="setLavoriFilter('completato',this)">Completati</button>
+            <button type="button" class="chip" onclick="setLavoriFilter('sospeso',this)">Sospesi</button>
+          </div>
         </div>
         <div id="lavori-list"></div>
-        <div style="height:90px"></div>
       </div>
     </section>
 
     <!-- ===== SPESE ===== -->
-    <section id="section-spese" class="section">
+    <section id="section-spese" class="section" aria-labelledby="h-spese">
       <div class="section-scroll">
-        <div class="search-bar-wrap">
-          <input type="text" id="spese-search" placeholder="🔍  Cerca spesa..." class="search-input" oninput="renderSpese()" />
-        </div>
-        <div class="filter-chips">
-          <button class="chip active" onclick="setSpeseFilter('all',this)">Tutte</button>
-          <button class="chip" onclick="setSpeseFilter('Materiali',this)">Materiali</button>
-          <button class="chip" onclick="setSpeseFilter('Manodopera',this)">Manodopera</button>
-          <button class="chip" onclick="setSpeseFilter('Noleggio',this)">Noleggio</button>
-          <button class="chip" onclick="setSpeseFilter('Progettazione',this)">Progettazione</button>
-          <button class="chip" onclick="setSpeseFilter('Altro',this)">Altro</button>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Riepilogo Spese</span>
+        <header class="page-head">
+          <h1 id="h-spese">Spese</h1>
+          <button type="button" class="btn-primary page-action" onclick="handleAddBtn()"><svg class="ic"><use href="#i-plus"/></svg>Registra spesa</button>
+        </header>
+        <div class="spese-summary-grid" id="spese-summary"></div>
+        <div class="list-toolbar">
+          <div class="search-bar-wrap">
+            <svg class="ic"><use href="#i-search"/></svg>
+            <input type="search" id="spese-search" placeholder="Cerca una spesa" aria-label="Cerca una spesa" class="search-input" oninput="renderSpese()" />
           </div>
-          <div class="spese-summary-grid" id="spese-summary"></div>
+          <div class="filter-chips" role="group" aria-label="Filtra per categoria">
+            <button type="button" class="chip active" onclick="setSpeseFilter('all',this)">Tutte</button>
+            <button type="button" class="chip" onclick="setSpeseFilter('Materiali',this)">Materiali</button>
+            <button type="button" class="chip" onclick="setSpeseFilter('Manodopera',this)">Manodopera</button>
+            <button type="button" class="chip" onclick="setSpeseFilter('Noleggio',this)">Noleggio</button>
+            <button type="button" class="chip" onclick="setSpeseFilter('Progettazione',this)">Progettazione</button>
+            <button type="button" class="chip" onclick="setSpeseFilter('Permessi',this)">Permessi</button>
+            <button type="button" class="chip" onclick="setSpeseFilter('Altro',this)">Altro</button>
+          </div>
         </div>
         <div id="spese-list"></div>
-        <div style="height:90px"></div>
       </div>
     </section>
 
     <!-- ===== COMPUTO METRICO ===== -->
-    <section id="section-computo" class="section">
-      <div class="section-scroll">
+    <section id="section-computo" class="section" aria-labelledby="h-computo">
+      <div class="section-scroll narrow">
+        <header class="page-head">
+          <h1 id="h-computo">Computo metrico</h1>
+        </header>
         <div class="card card-import" id="computo-drop-zone">
-          <div class="import-icon">📄</div>
-          <h3>Importa Computo Metrico</h3>
-          <p>Supporta file <strong>CSV</strong>, <strong>Excel (.xlsx/.xls)</strong> e <strong>PDF</strong></p>
-          <button class="btn-primary" onclick="document.getElementById('computo-file-input').click()">📂 Scegli File</button>
-          <input type="file" id="computo-file-input" accept=".csv,.xlsx,.xls,.pdf" style="display:none" onchange="importComputo(event)" />
-          <p class="import-hint">Trascina il file qui o tocca per scegliere</p>
+          <div class="import-icon"><svg class="ic"><use href="#i-ruler"/></svg></div>
+          <h2>Trasforma il computo in lavori</h2>
+          <p>Carica il file del computo: leggiamo le voci con quantità e prezzi, tu scegli quali aggiungere al progetto.</p>
+          <button type="button" class="btn-primary" onclick="document.getElementById('computo-file-input').click()"><svg class="ic"><use href="#i-upload"/></svg>Scegli il file</button>
+          <input type="file" id="computo-file-input" accept=".csv,.xlsx,.xls,.pdf" hidden onchange="importComputo(event)" />
+          <p class="import-hint">Oppure trascinalo qui. Formati: CSV, Excel (.xlsx, .xls), PDF.</p>
         </div>
         <div id="computo-preview" class="hidden">
           <div class="card">
             <div class="card-header">
-              <span class="card-title" id="computo-file-name">File importato</span>
-              <button class="card-link danger" onclick="clearComputo()">✕ Rimuovi</button>
+              <h2 class="card-title" id="computo-file-name">File importato</h2>
+              <button type="button" class="card-link danger" onclick="clearComputo()">Annulla</button>
             </div>
             <div id="computo-stats" class="computo-stats-row"></div>
             <div class="table-scroll" id="computo-table-wrap"></div>
           </div>
           <div class="card">
             <div class="card-header">
-              <span class="card-title">Seleziona voci da importare</span>
-              <button class="card-link" onclick="toggleSelectAll()">Sel. tutti</button>
+              <h2 class="card-title">Voci da aggiungere</h2>
+              <button type="button" class="card-link" id="computo-select-all" onclick="toggleSelectAll()">Deseleziona tutte</button>
             </div>
-            <p class="hint-text">Spunta le voci da aggiungere come lavori al progetto attivo</p>
+            <p class="hint-text">Ogni voce selezionata diventa un lavoro, con il suo importo come preventivo.</p>
             <div id="computo-voci-sel"></div>
-            <button class="btn-primary full-btn" onclick="importVociSelezionate()">✅ Importa Lavori Selezionati</button>
+            <div class="sticky-action">
+              <button type="button" class="btn-primary full-btn" id="computo-import-btn" onclick="importVociSelezionate()">Aggiungi lavori</button>
+            </div>
           </div>
         </div>
-        <div style="height:90px"></div>
       </div>
     </section>
 
     <!-- ===== FORNITORI ===== -->
-    <section id="section-fornitori" class="section">
+    <section id="section-fornitori" class="section" aria-labelledby="h-fornitori">
       <div class="section-scroll">
-        <div class="search-bar-wrap">
-          <input type="text" id="fornitori-search" placeholder="🔍  Cerca fornitore..." class="search-input" oninput="renderFornitori()" />
-        </div>
-        <div class="filter-chips">
-          <button class="chip active" onclick="setFornitoriFilter('all',this)">Tutti</button>
-          <button class="chip" onclick="setFornitoriFilter('Muratore',this)">Muratore</button>
-          <button class="chip" onclick="setFornitoriFilter('Elettricista',this)">Elettricista</button>
-          <button class="chip" onclick="setFornitoriFilter('Idraulico',this)">Idraulico</button>
-          <button class="chip" onclick="setFornitoriFilter('Falegname',this)">Falegname</button>
-          <button class="chip" onclick="setFornitoriFilter('Altro',this)">Altro</button>
+        <header class="page-head">
+          <h1 id="h-fornitori">Fornitori</h1>
+          <button type="button" class="btn-primary page-action" onclick="handleAddBtn()"><svg class="ic"><use href="#i-plus"/></svg>Nuovo fornitore</button>
+        </header>
+        <div class="list-toolbar">
+          <div class="search-bar-wrap">
+            <svg class="ic"><use href="#i-search"/></svg>
+            <input type="search" id="fornitori-search" placeholder="Cerca un fornitore" aria-label="Cerca un fornitore" class="search-input" oninput="renderFornitori()" />
+          </div>
+          <div class="filter-chips" role="group" aria-label="Filtra per specializzazione">
+            <button type="button" class="chip active" onclick="setFornitoriFilter('all',this)">Tutti</button>
+            <button type="button" class="chip" onclick="setFornitoriFilter('Muratore',this)">Muratori</button>
+            <button type="button" class="chip" onclick="setFornitoriFilter('Elettricista',this)">Elettricisti</button>
+            <button type="button" class="chip" onclick="setFornitoriFilter('Idraulico',this)">Idraulici</button>
+            <button type="button" class="chip" onclick="setFornitoriFilter('Falegname',this)">Falegnami</button>
+            <button type="button" class="chip" onclick="setFornitoriFilter('Piastrellista',this)">Piastrellisti</button>
+            <button type="button" class="chip" onclick="setFornitoriFilter('Imbianchino',this)">Imbianchini</button>
+            <button type="button" class="chip" onclick="setFornitoriFilter('Geometra',this)">Tecnici</button>
+            <button type="button" class="chip" onclick="setFornitoriFilter('Altro',this)">Altro</button>
+          </div>
         </div>
         <div id="fornitori-list"></div>
-        <div style="height:90px"></div>
       </div>
     </section>
 
     <!-- ===== DOCUMENTI CONDIVISI ===== -->
-    <section id="section-documenti" class="section">
-      <div class="section-scroll">
-        <div id="doc-upload-area" class="card card-import" style="display:none;">
-          <div class="import-icon">📁</div>
-          <h3>Carica Documento</h3>
-          <p>PDF, Word, Excel — visibile al cliente</p>
-          <button class="btn-primary" onclick="document.getElementById('doc-file-input').click()">📂 Scegli File</button>
-          <input type="file" id="doc-file-input" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg" style="display:none" onchange="handleDocUpload(event)" />
-          <div class="form-group" style="margin-top:12px;text-align:left;">
-            <label>Tipo documento</label>
-            <select id="doc-tipo" class="form-input">
-              <option value="preventivo">📋 Preventivo</option>
-              <option value="contratto">📝 Contratto</option>
-              <option value="sal">📊 SAL (Stato Avanzamento)</option>
-              <option value="fattura">🧾 Fattura</option>
-              <option value="altro">📄 Altro</option>
-            </select>
-          </div>
-          <div class="form-group" style="text-align:left;">
-            <label style="display:flex;align-items:center;gap:8px;font-weight:normal;">
-              <input type="checkbox" id="doc-visibile-cliente" checked style="width:18px;height:18px;accent-color:#007AFF;" />
-              Visibile al cliente
+    <section id="section-documenti" class="section" aria-labelledby="h-documenti">
+      <div class="section-scroll narrow">
+        <header class="page-head">
+          <h1 id="h-documenti">Documenti</h1>
+        </header>
+        <div id="doc-upload-area" class="card doc-upload" style="display:none;">
+          <div class="doc-upload-fields">
+            <div class="form-group">
+              <label for="doc-tipo">Tipo di documento</label>
+              <select id="doc-tipo" class="form-input">
+                <option value="preventivo">Preventivo</option>
+                <option value="contratto">Contratto</option>
+                <option value="sal">SAL (stato avanzamento lavori)</option>
+                <option value="fattura">Fattura</option>
+                <option value="altro">Altro</option>
+              </select>
+            </div>
+            <label class="check-row" for="doc-visibile-cliente">
+              <input type="checkbox" id="doc-visibile-cliente" checked />
+              <span>Visibile al cliente</span>
             </label>
           </div>
+          <button type="button" class="btn-primary" onclick="document.getElementById('doc-file-input').click()"><svg class="ic"><use href="#i-upload"/></svg>Carica documento</button>
+          <input type="file" id="doc-file-input" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg" hidden onchange="handleDocUpload(event)" />
+          <p class="field-hint">PDF, Word, Excel o foto.</p>
         </div>
         <div id="documenti-list">
-          <div class="empty-state"><div class="empty-state-icon">📁</div><h3>Nessun documento</h3><p>Carica documenti da condividere con il cliente</p></div>
+          <div class="empty-state"><h3>Nessun documento</h3><p>Carica preventivi, contratti e SAL: il cliente li troverà qui.</p></div>
         </div>
-        <div style="height:90px"></div>
       </div>
     </section>
 
-    <!-- ===== CONTATTI ===== -->
-    <section id="section-contatti" class="section">
-      <div class="section-scroll">
-        <div class="card contact-hero-card">
-          <div class="contact-hero-icon">📬</div>
-          <h2 class="contact-hero-title">Contattaci</h2>
-          <p class="contact-hero-sub">Hai trovato un problema o vuoi suggerire una funzione? Scrivici. Puoi iniziare a usare RistrutturaApp senza configurazioni su misura.</p>
+    <!-- ===== ASSISTENZA ===== -->
+    <section id="section-contatti" class="section" aria-labelledby="h-contatti">
+      <div class="section-scroll narrow">
+        <header class="page-head page-head-visible">
+          <div>
+            <h1 id="h-contatti">Assistenza</h1>
+            <p class="page-sub">Hai trovato un errore o ti manca una funzione? Scrivici: rispondiamo di persona.</p>
+          </div>
+        </header>
+        <div class="card-list">
+          <a href="mailto:info@ristruttura.app" class="contact-method-card">
+            <span class="contact-method-icon"><svg class="ic"><use href="#i-mail"/></svg></span>
+            <span class="contact-method-info">
+              <span class="contact-method-title">Email</span>
+              <span class="contact-method-sub">info@ristruttura.app</span>
+            </span>
+            <svg class="ic contact-method-arrow"><use href="#i-chevron"/></svg>
+          </a>
+          <a href="https://wa.me/393313969822?text=Ciao%2C%20ho%20una%20domanda%20sull%27utilizzo%20di%20RistrutturaApp." target="_blank" rel="noopener noreferrer" class="contact-method-card">
+            <span class="contact-method-icon wa"><svg class="ic"><use href="#i-chat"/></svg></span>
+            <span class="contact-method-info">
+              <span class="contact-method-title">WhatsApp</span>
+              <span class="contact-method-sub">+39 331 396 9822</span>
+            </span>
+            <svg class="ic contact-method-arrow"><use href="#i-chevron"/></svg>
+          </a>
         </div>
-
-        <a href="mailto:info@ristruttura.app" class="contact-method-card">
-          <div class="contact-method-icon" style="background:rgba(0,122,255,.12);">✉️</div>
-          <div class="contact-method-info">
-            <div class="contact-method-title">Email</div>
-            <div class="contact-method-sub">info@ristruttura.app</div>
-          </div>
-          <span class="contact-method-arrow">›</span>
-        </a>
-
-        <a href="https://wa.me/393313969822?text=Ciao%2C%20ho%20una%20domanda%20sull%27utilizzo%20di%20RistrutturaApp." target="_blank" rel="noopener noreferrer" class="contact-method-card">
-          <div class="contact-method-icon" style="background:rgba(37,211,102,.12);">💬</div>
-          <div class="contact-method-info">
-            <div class="contact-method-title">WhatsApp</div>
-            <div class="contact-method-sub">+39 331 396 9822</div>
-          </div>
-          <span class="contact-method-arrow">›</span>
-        </a>
-
-        <div style="height:90px"></div>
+        <p class="legal-links">
+          <button type="button" class="inline-link" onclick="showLegalModal('privacy')">Privacy policy</button>
+          <button type="button" class="inline-link" onclick="showLegalModal('terms')">Termini di servizio</button>
+        </p>
       </div>
     </section>
 
     <!-- ===== SCADENZE ===== -->
-    <section id="section-scadenze" class="section">
-      <div class="section-scroll">
-        <div class="filter-chips">
-          <button class="chip active" onclick="setScadenzeFilter('all',this)">Tutte</button>
-          <button class="chip" onclick="setScadenzeFilter('upcoming',this)">Prossime 7gg</button>
-          <button class="chip" onclick="setScadenzeFilter('scaduta',this)">Scadute</button>
+    <section id="section-scadenze" class="section" aria-labelledby="h-scadenze">
+      <div class="section-scroll narrow">
+        <header class="page-head">
+          <h1 id="h-scadenze">Scadenze</h1>
+          <button type="button" class="btn-primary page-action" onclick="handleAddBtn()"><svg class="ic"><use href="#i-plus"/></svg>Nuova scadenza</button>
+        </header>
+        <div class="filter-chips" role="group" aria-label="Filtra scadenze">
+          <button type="button" class="chip active" onclick="setScadenzeFilter('all',this)">Tutte</button>
+          <button type="button" class="chip" onclick="setScadenzeFilter('upcoming',this)">Prossimi 7 giorni</button>
+          <button type="button" class="chip" onclick="setScadenzeFilter('scaduta',this)">Scadute</button>
         </div>
         <div id="scadenze-list"></div>
-        <div style="height:90px"></div>
       </div>
     </section>
 
     <!-- ===== IMPOSTAZIONI ===== -->
-    <section id="section-impostazioni" class="section">
-      <div class="section-scroll">
-        <div class="card">
-          <div class="card-header"><span class="card-title">⚙️ Impostazioni Progetto</span></div>
+    <section id="section-impostazioni" class="section" aria-labelledby="h-impostazioni">
+      <div class="section-scroll narrow">
+        <header class="page-head">
+          <h1 id="h-impostazioni">Impostazioni</h1>
+        </header>
+        <form class="card" onsubmit="event.preventDefault(); salvaImpostazioni()">
+          <div class="card-header"><h2 class="card-title">Dati del progetto</h2></div>
           <div class="form-group">
-            <label>Nome Progetto</label>
-            <input type="text" id="imp-nome" class="form-input" placeholder="Es. Ristrutturazione Casa" />
+            <label for="imp-nome">Nome del progetto</label>
+            <input type="text" id="imp-nome" class="form-input" placeholder="Es. Ristrutturazione casa Bianchi" />
           </div>
           <div class="form-group">
-            <label>Indirizzo</label>
-            <input type="text" id="imp-indirizzo" class="form-input" placeholder="Via Roma 1, Milano" />
+            <label for="imp-indirizzo">Indirizzo del cantiere</label>
+            <input type="text" id="imp-indirizzo" class="form-input" placeholder="Via Roma 1, Milano" autocomplete="street-address" />
           </div>
           <div class="form-group">
-            <label>Budget Totale (€)</label>
-            <input type="number" id="imp-budget" class="form-input" placeholder="0.00" />
+            <label for="imp-budget">Budget totale</label>
+            <div class="input-affix"><span>€</span><input type="number" id="imp-budget" class="form-input" placeholder="0" min="0" step="100" inputmode="decimal" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="imp-data-inizio">Inizio lavori</label>
+              <input type="date" id="imp-data-inizio" class="form-input" />
+            </div>
+            <div class="form-group half">
+              <label for="imp-data-fine">Fine prevista</label>
+              <input type="date" id="imp-data-fine" class="form-input" />
+            </div>
           </div>
           <div class="form-group">
-            <label>Data Inizio</label>
-            <input type="date" id="imp-data-inizio" class="form-input" />
+            <label for="imp-note">Note</label>
+            <textarea id="imp-note" class="form-input form-textarea" placeholder="Accordi, accessi al cantiere, riferimenti…"></textarea>
           </div>
-          <div class="form-group">
-            <label>Data Fine Prevista</label>
-            <input type="date" id="imp-data-fine" class="form-input" />
-          </div>
-          <div class="form-group">
-            <label>Note</label>
-            <textarea id="imp-note" class="form-input form-textarea" placeholder="Note generali sul progetto..."></textarea>
-          </div>
-          <button class="btn-primary full-btn" onclick="salvaImpostazioni()">💾 Salva Impostazioni</button>
-        </div>
-        <!-- GESTIONE CLIENTI (solo admin, visibile se autenticato) -->
+          <button type="submit" class="btn-primary">Salva modifiche</button>
+        </form>
+
         <div class="card" id="card-gestione-clienti">
-          <div class="card-header"><span class="card-title">👥 Gestione Clienti</span></div>
+          <div class="card-header"><h2 class="card-title">Invita il cliente</h2></div>
           <div id="gestione-clienti-body">
-            <p style="color:var(--text3);font-size:13px;">Accedi per gestire i tuoi clienti e generare link di invito.</p>
+            <p class="muted-small">Accedi per invitare il cliente a seguire il cantiere.</p>
           </div>
         </div>
 
         <div class="card danger-zone-card">
-          <div class="card-header"><span class="card-title">🗑️ Zona Pericolosa</span></div>
-          <button class="btn-danger full-btn" onclick="eliminaProgettoCorrente()">🗑️ Elimina Progetto Corrente</button>
-          <button class="btn-outline full-btn mt-8" onclick="resetApp()">⚠️ Reset completo app</button>
+          <div class="card-header"><h2 class="card-title">Eliminazione</h2></div>
+          <p class="muted-small">Queste azioni non si possono annullare. Se vuoi, scarica prima un backup dal menu.</p>
+          <div class="danger-actions">
+            <button type="button" class="btn-danger" onclick="eliminaProgettoCorrente()"><svg class="ic"><use href="#i-trash"/></svg>Elimina questo progetto</button>
+            <button type="button" class="btn-ghost danger" onclick="resetApp()">Cancella tutti i dati da questo dispositivo</button>
+          </div>
         </div>
-        <div style="height:90px"></div>
       </div>
     </section>
 
   </main>
-
-  <!-- FOOTER DESKTOP -->
-  <footer id="app-footer" class="app-footer">
-    <span class="footer-copy">© 2026 RistrutturaApp</span>
-    <div class="footer-contacts">
-      <a href="mailto:info@ristruttura.app" class="footer-link footer-link-email">✉️ info@ristruttura.app</a>
-      <a href="https://wa.me/393313969822?text=Ciao%2C%20ho%20una%20domanda%20sull%27utilizzo%20di%20RistrutturaApp." target="_blank" rel="noopener noreferrer" class="footer-link footer-link-wa">💬 WhatsApp supporto</a>
-    </div>
-  </footer>
-
 </div><!-- end #app -->
 
 <!-- ===================== MODALI ===================== -->
 
 <!-- MODAL: NUOVO PROGETTO -->
-<div id="modal-progetto" class="modal-overlay hidden">
-  <div class="modal-sheet">
+<div id="modal-progetto" class="modal-overlay hidden" aria-labelledby="t-progetto">
+  <form class="modal-sheet" onsubmit="event.preventDefault(); salvaProgetto()" novalidate>
     <div class="modal-handle"></div>
     <div class="modal-header">
-      <h3>Nuovo Progetto</h3>
-      <button class="modal-close" onclick="hideModal('modal-progetto')">✕</button>
+      <h3 id="t-progetto">Nuovo progetto</h3>
+      <button type="button" class="modal-close" onclick="hideModal('modal-progetto')" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label>Nome Progetto *</label>
-        <input type="text" id="prog-nome" class="form-input" placeholder="Es. Ristrutturazione Appartamento" />
+        <label for="prog-nome">Nome del progetto</label>
+        <input type="text" id="prog-nome" class="form-input" placeholder="Es. Appartamento via Verdi" required />
       </div>
       <div class="form-group">
-        <label>Indirizzo</label>
-        <input type="text" id="prog-indirizzo" class="form-input" placeholder="Via Roma 1, Milano" />
+        <label for="prog-indirizzo">Indirizzo del cantiere <span class="optional">facoltativo</span></label>
+        <input type="text" id="prog-indirizzo" class="form-input" placeholder="Via Roma 1, Milano" autocomplete="street-address" />
       </div>
       <div class="form-group">
-        <label>Budget Totale (€)</label>
-        <input type="number" id="prog-budget" class="form-input" placeholder="0.00" min="0" step="0.01" />
+        <label for="prog-budget">Budget totale</label>
+        <div class="input-affix"><span>€</span><input type="number" id="prog-budget" class="form-input" placeholder="0" min="0" step="100" inputmode="decimal" /></div>
+        <p class="field-hint">Puoi cambiarlo in qualsiasi momento.</p>
       </div>
       <div class="form-row">
         <div class="form-group half">
-          <label>Data Inizio</label>
+          <label for="prog-data-inizio">Inizio lavori</label>
           <input type="date" id="prog-data-inizio" class="form-input" />
         </div>
         <div class="form-group half">
-          <label>Data Fine</label>
+          <label for="prog-data-fine">Fine prevista</label>
           <input type="date" id="prog-data-fine" class="form-input" />
         </div>
       </div>
       <div class="form-group">
-        <label>Note</label>
-        <textarea id="prog-note" class="form-input form-textarea" placeholder="Descrizione del progetto..."></textarea>
+        <label for="prog-note">Note <span class="optional">facoltativo</span></label>
+        <textarea id="prog-note" class="form-input form-textarea" placeholder="Descrizione del progetto"></textarea>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-outline" onclick="hideModal('modal-progetto')">Annulla</button>
-      <button class="btn-primary" onclick="salvaProgetto()">Crea Progetto</button>
+      <button type="button" class="btn-outline" onclick="hideModal('modal-progetto')">Annulla</button>
+      <button type="submit" class="btn-primary">Crea progetto</button>
     </div>
-  </div>
+  </form>
 </div>
 
-<!-- MODAL: NUOVO LAVORO -->
-<div id="modal-lavoro" class="modal-overlay hidden">
-  <div class="modal-sheet modal-sheet-tall">
+<!-- MODAL: LAVORO -->
+<div id="modal-lavoro" class="modal-overlay hidden" aria-labelledby="modal-lavoro-title">
+  <form class="modal-sheet modal-sheet-tall" onsubmit="event.preventDefault(); salvaLavoro()" novalidate>
     <div class="modal-handle"></div>
     <div class="modal-header">
-      <h3 id="modal-lavoro-title">Nuovo Lavoro</h3>
-      <button class="modal-close" onclick="hideModal('modal-lavoro')">✕</button>
+      <h3 id="modal-lavoro-title">Nuovo lavoro</h3>
+      <button type="button" class="modal-close" onclick="hideModal('modal-lavoro')" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label>Nome Lavoro *</label>
-        <input type="text" id="lav-nome" class="form-input" placeholder="Es. Demolizione pareti" />
-      </div>
-      <div class="form-group">
-        <label>Categoria</label>
-        <select id="lav-categoria" class="form-input">
-          <option value="Muratura">🧱 Muratura</option>
-          <option value="Impianti Elettrici">⚡ Impianti Elettrici</option>
-          <option value="Impianti Idraulici">🔧 Impianti Idraulici</option>
-          <option value="Pavimenti e Rivestimenti">🪵 Pavimenti e Rivestimenti</option>
-          <option value="Serramenti">🪟 Serramenti</option>
-          <option value="Pittura e Intonaci">🎨 Pittura e Intonaci</option>
-          <option value="Strutture">🏗️ Strutture</option>
-          <option value="Coperture">🏠 Coperture</option>
-          <option value="Altro">📦 Altro</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Stato</label>
-        <select id="lav-stato" class="form-input">
-          <option value="da_fare">Da fare</option>
-          <option value="in_corso">In corso</option>
-          <option value="completato">Completato</option>
-          <option value="sospeso">Sospeso</option>
-        </select>
+        <label for="lav-nome">Lavorazione</label>
+        <input type="text" id="lav-nome" class="form-input" placeholder="Es. Demolizione tramezzi cucina" required />
       </div>
       <div class="form-row">
         <div class="form-group half">
-          <label>Preventivo (€)</label>
-          <input type="number" id="lav-preventivo" class="form-input" placeholder="0.00" min="0" step="0.01" />
+          <label for="lav-categoria">Categoria</label>
+          <select id="lav-categoria" class="form-input">
+            <option value="Muratura">Muratura</option>
+            <option value="Impianti Elettrici">Impianti elettrici</option>
+            <option value="Impianti Idraulici">Impianti idraulici</option>
+            <option value="Pavimenti e Rivestimenti">Pavimenti e rivestimenti</option>
+            <option value="Serramenti">Serramenti</option>
+            <option value="Pittura e Intonaci">Pittura e intonaci</option>
+            <option value="Strutture">Strutture</option>
+            <option value="Coperture">Coperture</option>
+            <option value="Altro">Altro</option>
+          </select>
         </div>
         <div class="form-group half">
-          <label>% Avanzamento</label>
-          <input type="number" id="lav-avanzamento" class="form-input" placeholder="0" min="0" max="100" />
+          <label for="lav-stato">Stato</label>
+          <select id="lav-stato" class="form-input">
+            <option value="da_fare">Da fare</option>
+            <option value="in_corso">In corso</option>
+            <option value="completato">Completato</option>
+            <option value="sospeso">Sospeso</option>
+          </select>
         </div>
       </div>
       <div class="form-row">
         <div class="form-group half">
-          <label>Data Inizio</label>
+          <label for="lav-preventivo">Preventivo</label>
+          <div class="input-affix"><span>€</span><input type="number" id="lav-preventivo" class="form-input" placeholder="0" min="0" step="0.01" inputmode="decimal" /></div>
+        </div>
+        <div class="form-group half">
+          <label for="lav-avanzamento">Avanzamento</label>
+          <div class="input-affix suffix"><input type="number" id="lav-avanzamento" class="form-input" placeholder="0" min="0" max="100" step="5" inputmode="numeric" /><span>%</span></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label for="lav-data-inizio">Inizio</label>
           <input type="date" id="lav-data-inizio" class="form-input" />
         </div>
         <div class="form-group half">
-          <label>Data Fine Prevista</label>
+          <label for="lav-data-fine">Fine prevista</label>
           <input type="date" id="lav-data-fine" class="form-input" />
         </div>
       </div>
-      <div class="form-group">
-        <label>Fornitore/Impresa</label>
-        <select id="lav-fornitore" class="form-input">
-          <option value="">-- Nessuno --</option>
-        </select>
+      <div class="form-row">
+        <div class="form-group half">
+          <label for="lav-fornitore">Chi lo esegue</label>
+          <select id="lav-fornitore" class="form-input"><option value="">Nessuno</option></select>
+        </div>
+        <div class="form-group half">
+          <label for="lav-priorita">Priorità</label>
+          <select id="lav-priorita" class="form-input">
+            <option value="normale">Normale</option>
+            <option value="alta">Alta</option>
+            <option value="bassa">Bassa</option>
+          </select>
+        </div>
       </div>
       <div class="form-group">
-        <label>Priorità</label>
-        <select id="lav-priorita" class="form-input">
-          <option value="normale">Normale</option>
-          <option value="alta">Alta</option>
-          <option value="bassa">Bassa</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Note</label>
-        <textarea id="lav-note" class="form-input form-textarea" placeholder="Descrizione del lavoro..."></textarea>
+        <label for="lav-note">Note <span class="optional">facoltativo</span></label>
+        <textarea id="lav-note" class="form-input form-textarea" placeholder="Dettagli, materiali, accordi"></textarea>
       </div>
       <input type="hidden" id="lav-id" value="" />
     </div>
     <div class="modal-footer">
-      <button class="btn-outline" onclick="hideModal('modal-lavoro')">Annulla</button>
-      <button class="btn-primary" onclick="salvaLavoro()">Salva Lavoro</button>
+      <button type="button" class="btn-outline" onclick="hideModal('modal-lavoro')">Annulla</button>
+      <button type="submit" class="btn-primary">Salva lavoro</button>
     </div>
-  </div>
+  </form>
 </div>
 
-<!-- MODAL: NUOVA SPESA -->
-<div id="modal-spesa" class="modal-overlay hidden">
-  <div class="modal-sheet modal-sheet-tall">
+<!-- MODAL: SPESA -->
+<div id="modal-spesa" class="modal-overlay hidden" aria-labelledby="modal-spesa-title">
+  <form class="modal-sheet modal-sheet-tall" onsubmit="event.preventDefault(); salvaSpesa()" novalidate>
     <div class="modal-handle"></div>
     <div class="modal-header">
-      <h3 id="modal-spesa-title">Nuova Spesa</h3>
-      <button class="modal-close" onclick="hideModal('modal-spesa')">✕</button>
+      <h3 id="modal-spesa-title">Nuova spesa</h3>
+      <button type="button" class="modal-close" onclick="hideModal('modal-spesa')" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label>Descrizione *</label>
-        <input type="text" id="sp-desc" class="form-input" placeholder="Es. Acquisto mattonelle" />
+        <label for="sp-importo">Importo</label>
+        <div class="input-affix big"><span>€</span><input type="number" id="sp-importo" class="form-input" placeholder="0,00" min="0" step="0.01" inputmode="decimal" required /></div>
       </div>
       <div class="form-group">
-        <label>Importo (€) *</label>
-        <input type="number" id="sp-importo" class="form-input" placeholder="0.00" min="0" step="0.01" />
+        <label for="sp-desc">Descrizione</label>
+        <input type="text" id="sp-desc" class="form-input" placeholder="Es. Acconto piastrellista" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label for="sp-categoria">Categoria</label>
+          <select id="sp-categoria" class="form-input">
+            <option value="Materiali">Materiali</option>
+            <option value="Manodopera">Manodopera</option>
+            <option value="Noleggio">Noleggio</option>
+            <option value="Progettazione">Progettazione</option>
+            <option value="Permessi">Permessi e pratiche</option>
+            <option value="Altro">Altro</option>
+          </select>
+        </div>
+        <div class="form-group half">
+          <label for="sp-data">Data</label>
+          <input type="date" id="sp-data" class="form-input" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label for="sp-lavoro">Lavoro collegato</label>
+          <select id="sp-lavoro" class="form-input"><option value="">Nessuno</option></select>
+        </div>
+        <div class="form-group half">
+          <label for="sp-fornitore">Fornitore</label>
+          <select id="sp-fornitore" class="form-input"><option value="">Nessuno</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label for="sp-pagamento">Pagamento</label>
+          <select id="sp-pagamento" class="form-input">
+            <option value="Bonifico">Bonifico</option>
+            <option value="Contanti">Contanti</option>
+            <option value="Carta">Carta</option>
+            <option value="Assegno">Assegno</option>
+          </select>
+        </div>
+        <div class="form-group half toggle-row">
+          <label for="sp-ricevuta">Ho la ricevuta o fattura</label>
+          <span class="toggle-switch">
+            <input type="checkbox" id="sp-ricevuta" />
+            <span class="toggle-slider" aria-hidden="true"></span>
+          </span>
+        </div>
       </div>
       <div class="form-group">
-        <label>Categoria</label>
-        <select id="sp-categoria" class="form-input">
-          <option value="Materiali">Materiali</option>
-          <option value="Manodopera">Manodopera</option>
-          <option value="Noleggio">Noleggio</option>
-          <option value="Progettazione">Progettazione</option>
-          <option value="Permessi">Permessi/Pratiche</option>
-          <option value="Altro">Altro</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Data</label>
-        <input type="date" id="sp-data" class="form-input" />
-      </div>
-      <div class="form-group">
-        <label>Lavoro Associato</label>
-        <select id="sp-lavoro" class="form-input"><option value="">-- Nessuno --</option></select>
-      </div>
-      <div class="form-group">
-        <label>Fornitore</label>
-        <select id="sp-fornitore" class="form-input"><option value="">-- Nessuno --</option></select>
-      </div>
-      <div class="form-group">
-        <label>Metodo Pagamento</label>
-        <select id="sp-pagamento" class="form-input">
-          <option value="Bonifico">Bonifico</option>
-          <option value="Contanti">Contanti</option>
-          <option value="Carta">Carta</option>
-          <option value="Assegno">Assegno</option>
-        </select>
-      </div>
-      <div class="form-group toggle-row">
-        <label>Ricevuta/Fattura presente</label>
-        <label class="toggle-switch">
-          <input type="checkbox" id="sp-ricevuta" />
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
-      <div class="form-group">
-        <label>Note</label>
-        <textarea id="sp-note" class="form-input form-textarea" placeholder="Note aggiuntive..."></textarea>
+        <label for="sp-note">Note <span class="optional">facoltativo</span></label>
+        <textarea id="sp-note" class="form-input form-textarea" placeholder="Numero fattura, riferimenti"></textarea>
       </div>
       <input type="hidden" id="sp-id" value="" />
     </div>
     <div class="modal-footer">
-      <button class="btn-outline" onclick="hideModal('modal-spesa')">Annulla</button>
-      <button class="btn-primary" onclick="salvaSpesa()">Salva Spesa</button>
+      <button type="button" class="btn-outline" onclick="hideModal('modal-spesa')">Annulla</button>
+      <button type="submit" class="btn-primary">Salva spesa</button>
     </div>
-  </div>
+  </form>
 </div>
 
-<!-- MODAL: NUOVO FORNITORE -->
-<div id="modal-fornitore" class="modal-overlay hidden">
-  <div class="modal-sheet">
+<!-- MODAL: FORNITORE -->
+<div id="modal-fornitore" class="modal-overlay hidden" aria-labelledby="modal-fornitore-title">
+  <form class="modal-sheet" onsubmit="event.preventDefault(); salvaFornitore()" novalidate>
     <div class="modal-handle"></div>
     <div class="modal-header">
-      <h3 id="modal-fornitore-title">Nuovo Fornitore</h3>
-      <button class="modal-close" onclick="hideModal('modal-fornitore')">✕</button>
+      <h3 id="modal-fornitore-title">Nuovo fornitore</h3>
+      <button type="button" class="modal-close" onclick="hideModal('modal-fornitore')" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label>Nome / Ragione Sociale *</label>
-        <input type="text" id="forn-nome" class="form-input" placeholder="Es. Mario Rossi Costruzioni" />
+        <label for="forn-nome">Nome o ragione sociale</label>
+        <input type="text" id="forn-nome" class="form-input" placeholder="Es. Rossi Costruzioni srl" required />
       </div>
       <div class="form-group">
-        <label>Specializzazione</label>
+        <label for="forn-tipo">Specializzazione</label>
         <select id="forn-tipo" class="form-input">
           <option value="Muratore">Muratore</option>
           <option value="Elettricista">Elettricista</option>
@@ -820,441 +868,293 @@
           <option value="Falegname">Falegname</option>
           <option value="Piastrellista">Piastrellista</option>
           <option value="Imbianchino">Imbianchino</option>
-          <option value="Geometra">Geometra/Architetto</option>
+          <option value="Geometra">Geometra o architetto</option>
           <option value="Altro">Altro</option>
         </select>
       </div>
-      <div class="form-group">
-        <label>Telefono</label>
-        <input type="tel" id="forn-tel" class="form-input" placeholder="+39 333 1234567" />
+      <div class="form-row">
+        <div class="form-group half">
+          <label for="forn-tel">Telefono</label>
+          <input type="tel" id="forn-tel" class="form-input" placeholder="+39 333 1234567" autocomplete="tel" />
+        </div>
+        <div class="form-group half">
+          <label for="forn-email">Email</label>
+          <input type="email" id="forn-email" class="form-input" placeholder="nome@impresa.it" autocomplete="email" />
+        </div>
       </div>
       <div class="form-group">
-        <label>Email</label>
-        <input type="email" id="forn-email" class="form-input" placeholder="email@esempio.it" />
-      </div>
-      <div class="form-group">
-        <label>P.IVA / CF</label>
+        <label for="forn-piva">Partita IVA o codice fiscale</label>
         <input type="text" id="forn-piva" class="form-input" placeholder="IT12345678901" />
       </div>
       <div class="form-group">
-        <label>Valutazione</label>
-        <div class="star-rating" id="forn-rating-wrap">
-          <span class="star" onclick="setRating(1)">★</span>
-          <span class="star" onclick="setRating(2)">★</span>
-          <span class="star" onclick="setRating(3)">★</span>
-          <span class="star" onclick="setRating(4)">★</span>
-          <span class="star" onclick="setRating(5)">★</span>
+        <span class="label" id="forn-rating-label">Come ti sei trovato</span>
+        <div class="star-rating" id="forn-rating-wrap" role="group" aria-labelledby="forn-rating-label">
+          <button type="button" class="star" onclick="setRating(1)" aria-label="1 stella">★</button>
+          <button type="button" class="star" onclick="setRating(2)" aria-label="2 stelle">★</button>
+          <button type="button" class="star" onclick="setRating(3)" aria-label="3 stelle">★</button>
+          <button type="button" class="star" onclick="setRating(4)" aria-label="4 stelle">★</button>
+          <button type="button" class="star" onclick="setRating(5)" aria-label="5 stelle">★</button>
         </div>
         <input type="hidden" id="forn-rating" value="0" />
       </div>
       <div class="form-group">
-        <label>Note</label>
-        <textarea id="forn-note" class="form-input form-textarea" placeholder="Affidabilità, note sui lavori svolti..."></textarea>
+        <label for="forn-note">Note <span class="optional">facoltativo</span></label>
+        <textarea id="forn-note" class="form-input form-textarea" placeholder="Affidabilità, tempi, lavori svolti"></textarea>
       </div>
       <input type="hidden" id="forn-id" value="" />
     </div>
     <div class="modal-footer">
-      <button class="btn-outline" onclick="hideModal('modal-fornitore')">Annulla</button>
-      <button class="btn-primary" onclick="salvaFornitore()">Salva Fornitore</button>
+      <button type="button" class="btn-outline" onclick="hideModal('modal-fornitore')">Annulla</button>
+      <button type="submit" class="btn-primary">Salva fornitore</button>
     </div>
-  </div>
+  </form>
 </div>
 
-<!-- MODAL: NUOVA SCADENZA -->
-<div id="modal-scadenza" class="modal-overlay hidden">
-  <div class="modal-sheet">
+<!-- MODAL: SCADENZA -->
+<div id="modal-scadenza" class="modal-overlay hidden" aria-labelledby="modal-scadenza-title">
+  <form class="modal-sheet" onsubmit="event.preventDefault(); salvaScadenza()" novalidate>
     <div class="modal-handle"></div>
     <div class="modal-header">
-      <h3 id="modal-scadenza-title">Nuova Scadenza</h3>
-      <button class="modal-close" onclick="hideModal('modal-scadenza')">✕</button>
+      <h3 id="modal-scadenza-title">Nuova scadenza</h3>
+      <button type="button" class="modal-close" onclick="hideModal('modal-scadenza')" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label>Titolo *</label>
-        <input type="text" id="sc-titolo" class="form-input" placeholder="Es. Consegna pavimenti" />
+        <label for="sc-titolo">Cosa scade</label>
+        <input type="text" id="sc-titolo" class="form-input" placeholder="Es. Consegna piastrelle" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label for="sc-data">Data</label>
+          <input type="date" id="sc-data" class="form-input" required />
+        </div>
+        <div class="form-group half">
+          <label for="sc-tipo">Tipo</label>
+          <select id="sc-tipo" class="form-input">
+            <option value="lavoro">Fine di un lavoro</option>
+            <option value="pagamento">Pagamento</option>
+            <option value="consegna">Consegna materiali</option>
+            <option value="collaudo">Collaudo o sopralluogo</option>
+            <option value="pratica">Pratica o permesso</option>
+            <option value="altro">Altro</option>
+          </select>
+        </div>
       </div>
       <div class="form-group">
-        <label>Data Scadenza *</label>
-        <input type="date" id="sc-data" class="form-input" />
+        <label for="sc-lavoro">Lavoro collegato</label>
+        <select id="sc-lavoro" class="form-input"><option value="">Nessuno</option></select>
       </div>
       <div class="form-group">
-        <label>Tipo</label>
-        <select id="sc-tipo" class="form-input">
-          <option value="lavoro">Milestone Lavoro</option>
-          <option value="pagamento">Pagamento</option>
-          <option value="consegna">Consegna Materiali</option>
-          <option value="collaudo">Collaudo/Ispezione</option>
-          <option value="pratica">Pratica/Permesso</option>
-          <option value="altro">Altro</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Lavoro Associato</label>
-        <select id="sc-lavoro" class="form-input"><option value="">-- Nessuno --</option></select>
-      </div>
-      <div class="form-group">
-        <label>Note</label>
-        <textarea id="sc-note" class="form-input form-textarea" placeholder="Dettagli sulla scadenza..."></textarea>
+        <label for="sc-note">Note <span class="optional">facoltativo</span></label>
+        <textarea id="sc-note" class="form-input form-textarea" placeholder="Dettagli"></textarea>
       </div>
       <input type="hidden" id="sc-id" value="" />
     </div>
     <div class="modal-footer">
-      <button class="btn-outline" onclick="hideModal('modal-scadenza')">Annulla</button>
-      <button class="btn-primary" onclick="salvaScadenza()">Salva Scadenza</button>
+      <button type="button" class="btn-outline" onclick="hideModal('modal-scadenza')">Annulla</button>
+      <button type="submit" class="btn-primary">Salva scadenza</button>
     </div>
-  </div>
+  </form>
 </div>
 
 <!-- MODAL: DETTAGLIO LAVORO -->
-<div id="modal-dettaglio-lavoro" class="modal-overlay hidden">
+<div id="modal-dettaglio-lavoro" class="modal-overlay hidden" aria-labelledby="det-lav-title">
   <div class="modal-sheet modal-sheet-tall">
     <div class="modal-handle"></div>
     <div class="modal-header">
-      <h3 id="det-lav-title">Dettaglio Lavoro</h3>
-      <button class="modal-close" onclick="hideModal('modal-dettaglio-lavoro')">✕</button>
+      <h3 id="det-lav-title">Dettaglio lavoro</h3>
+      <button type="button" class="modal-close" onclick="hideModal('modal-dettaglio-lavoro')" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body" id="det-lav-body">
       <div id="client-features-container"></div>
     </div>
     <div class="modal-footer">
-      <button class="btn-outline" onclick="hideModal('modal-dettaglio-lavoro')">Chiudi</button>
-      <button class="btn-primary" id="det-lav-edit-btn">✏️ Modifica</button>
+      <button type="button" class="btn-outline" onclick="hideModal('modal-dettaglio-lavoro')">Chiudi</button>
+      <button type="button" class="btn-primary" id="det-lav-edit-btn"><svg class="ic"><use href="#i-edit"/></svg>Modifica</button>
     </div>
   </div>
 </div>
 
-<!-- FAB -->
-<button id="fab-add" onclick="handleAddBtn()" style="position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--blue,#007AFF);color:white;border:none;font-size:28px;cursor:pointer;box-shadow:0 4px 16px rgba(0,122,255,0.4);z-index:900;display:flex;align-items:center;justify-content:center;line-height:1;">+</button>
-
 <!-- MODAL: PRIVACY POLICY & TERMINI DI SERVIZIO -->
-<div id="modal-legal" class="modal-overlay hidden" style="z-index:1100;">
+<div id="modal-legal" class="modal-overlay modal-top hidden" aria-labelledby="modal-legal-title">
   <div class="modal-sheet modal-sheet-tall">
     <div class="modal-handle"></div>
     <div class="modal-header">
-      <h3 id="modal-legal-title">Privacy Policy</h3>
-      <button class="modal-close" onclick="hideModal('modal-legal')">✕</button>
+      <h3 id="modal-legal-title">Privacy policy</h3>
+      <button type="button" class="modal-close" onclick="hideModal('modal-legal')" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
-    <div class="modal-body" id="modal-legal-body" style="font-size:14px;line-height:1.7;color:var(--text2);"></div>
+    <div class="modal-body legal-body" id="modal-legal-body"></div>
     <div class="modal-footer">
-      <button class="btn-primary" style="flex:1" onclick="hideModal('modal-legal')">Ho capito</button>
+      <button type="button" class="btn-primary" onclick="hideModal('modal-legal')">Ho capito</button>
     </div>
   </div>
 </div>
 
 <!-- TOAST -->
-<div id="toast" class="toast hidden"></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-<!-- CONFIRM DIALOG -->
-<div id="confirm-overlay" class="modal-overlay hidden">
+<!-- CONFERMA -->
+<div id="confirm-overlay" class="modal-overlay modal-top confirm-overlay hidden" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
   <div class="modal-sheet confirm-sheet">
     <div class="modal-body">
-      <div class="confirm-icon" id="confirm-icon">⚠️</div>
+      <div class="confirm-icon" id="confirm-icon" aria-hidden="true"></div>
       <h3 id="confirm-title">Sei sicuro?</h3>
       <p id="confirm-msg">Questa azione non può essere annullata.</p>
     </div>
     <div class="modal-footer">
-      <button class="btn-outline" onclick="hideConfirm(false)">Annulla</button>
-      <button class="btn-danger" id="confirm-ok-btn" onclick="hideConfirm(true)">Conferma</button>
+      <button type="button" class="btn-outline" onclick="hideConfirm(false)">Annulla</button>
+      <button type="button" class="btn-danger" id="confirm-ok-btn" onclick="hideConfirm(true)">Conferma</button>
     </div>
   </div>
 </div>
 
 <script type="module" src="js/app.js"></script>
 
-<!-- ===== MOBILE BOTTOM NAVIGATION ===== -->
-<nav id="bottom-nav" class="bottom-nav" role="navigation" aria-label="Navigazione principale">
-  <button class="bn-item active" id="bn-home" onclick="mobileNav('dashboard')" aria-label="Home">
-    <div class="bn-icon-wrap">
-      <span class="bn-icon">🏠</span>
-    </div>
-    <span class="bn-label">Home</span>
+<!-- ===== NAVIGAZIONE MOBILE ===== -->
+<nav id="bottom-nav" class="bottom-nav" aria-label="Navigazione principale">
+  <button type="button" class="bn-item active" id="bn-home" data-nav="dashboard" onclick="mobileNav('dashboard')">
+    <span class="bn-icon-wrap"><svg class="bn-ic" aria-hidden="true"><use href="#i-home"/></svg></span><span class="bn-label">Panoramica</span>
   </button>
-  <button class="bn-item" id="bn-lavori" onclick="mobileNav('lavori')" aria-label="Lavori">
-    <div class="bn-icon-wrap">
-      <span class="bn-icon">🔨</span>
-    </div>
-    <span class="bn-label">Lavori</span>
+  <button type="button" class="bn-item" id="bn-lavori" data-nav="lavori" onclick="mobileNav('lavori')">
+    <span class="bn-icon-wrap"><svg class="bn-ic" aria-hidden="true"><use href="#i-tasks"/></svg></span><span class="bn-label">Lavori</span>
   </button>
-  <button class="bn-item" id="bn-spese" onclick="mobileNav('spese')" aria-label="Spese">
-    <div class="bn-icon-wrap">
-      <span class="bn-icon">💸</span>
-    </div>
-    <span class="bn-label">Spese</span>
+  <button type="button" class="bn-item" id="bn-spese" data-nav="spese" onclick="mobileNav('spese')">
+    <span class="bn-icon-wrap"><svg class="bn-ic" aria-hidden="true"><use href="#i-receipt"/></svg></span><span class="bn-label">Spese</span>
   </button>
-  <button class="bn-item" id="bn-fornitori" onclick="mobileNav('fornitori')" aria-label="Fornitori">
-    <div class="bn-icon-wrap">
-      <span class="bn-icon">👷</span>
-    </div>
-    <span class="bn-label">Fornitori</span>
+  <button type="button" class="bn-item" id="bn-fornitori" data-nav="fornitori" onclick="mobileNav('fornitori')">
+    <span class="bn-icon-wrap"><svg class="bn-ic" aria-hidden="true"><use href="#i-hardhat"/></svg></span><span class="bn-label">Fornitori</span>
   </button>
-  <button class="bn-item" id="bn-altro" onclick="openMoreSheet()" aria-label="Altro">
-    <div class="bn-icon-wrap">
-      <span class="bn-icon">⋯</span>
-    </div>
-    <span class="bn-label">Altro</span>
+  <button type="button" class="bn-item" id="bn-altro" onclick="openMoreSheet()" aria-haspopup="dialog">
+    <span class="bn-icon-wrap"><svg class="bn-ic" aria-hidden="true"><use href="#i-more"/></svg></span><span class="bn-label">Altro</span>
   </button>
 </nav>
 
-<!-- ===== MORE SHEET (mobile) ===== -->
+<!-- ===== FOGLIO "ALTRO" (mobile) ===== -->
 <div id="more-sheet-overlay" class="more-sheet-overlay hidden" onclick="if(event.target===this)closeMoreSheet()">
-  <div class="more-sheet" role="dialog" aria-label="Menu completo">
+  <div class="more-sheet" role="dialog" aria-modal="true" aria-labelledby="more-title">
     <div class="more-sheet-handle"></div>
     <div class="more-sheet-header">
-      <span class="more-sheet-title">Menu</span>
-      <button class="more-sheet-close" onclick="closeMoreSheet()" aria-label="Chiudi">✕</button>
+      <span class="more-sheet-title" id="more-title">Menu</span>
+      <button type="button" class="modal-close" onclick="closeMoreSheet()" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
 
-    <!-- Sezioni rapide -->
     <div class="more-nav-grid">
-      <button class="more-nav-item" onclick="mobileNav('computo')">
-        <div class="more-nav-icon" style="background:rgba(79,109,245,.1);">📄</div>
-        <span class="more-nav-label">Computo</span>
-      </button>
-      <button class="more-nav-item" onclick="mobileNav('scadenze')">
-        <div class="more-nav-icon" style="background:rgba(255,159,67,.1);">📅</div>
-        <span class="more-nav-label">Scadenze</span>
-      </button>
-      <button class="more-nav-item" onclick="mobileNav('documenti')">
-        <div class="more-nav-icon" style="background:rgba(21,199,185,.1);">📁</div>
-        <span class="more-nav-label">Documenti</span>
-      </button>
-      <button class="more-nav-item" onclick="mobileNav('contatti')">
-        <div class="more-nav-icon" style="background:rgba(155,93,229,.1);">📬</div>
-        <span class="more-nav-label">Contatti</span>
-      </button>
-      <button class="more-nav-item" onclick="mobileNav('impostazioni')">
-        <div class="more-nav-icon" style="background:rgba(155,161,181,.1);">⚙️</div>
-        <span class="more-nav-label">Impostazioni</span>
-      </button>
-      <button class="more-nav-item" onclick="closeMoreSheet();exportAllData()">
-        <div class="more-nav-icon" style="background:rgba(15,190,110,.1);">📤</div>
-        <span class="more-nav-label">Esporta</span>
-      </button>
-      <button class="more-nav-item" onclick="closeMoreSheet();triggerImportBackup()">
-        <div class="more-nav-icon" style="background:rgba(255,77,94,.1);">📥</div>
-        <span class="more-nav-label">Importa</span>
-      </button>
-      <button class="more-nav-item" id="more-new-project-nav" onclick="closeMoreSheet();showModal('modal-progetto')">
-        <div class="more-nav-icon" style="background:rgba(79,109,245,.1);">➕</div>
-        <span class="more-nav-label">Nuovo Progetto</span>
-      </button>
+      <button type="button" class="more-nav-item" data-nav="scadenze" onclick="mobileNav('scadenze')"><span class="more-nav-icon"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="more-nav-label">Scadenze</span></button>
+      <button type="button" class="more-nav-item" id="more-nav-computo" data-nav="computo" onclick="mobileNav('computo')"><span class="more-nav-icon"><svg class="ic"><use href="#i-ruler"/></svg></span><span class="more-nav-label">Computo</span></button>
+      <button type="button" class="more-nav-item" data-nav="documenti" onclick="mobileNav('documenti')"><span class="more-nav-icon"><svg class="ic"><use href="#i-folder"/></svg></span><span class="more-nav-label">Documenti</span></button>
+      <button type="button" class="more-nav-item" id="more-nav-impostazioni" data-nav="impostazioni" onclick="mobileNav('impostazioni')"><span class="more-nav-icon"><svg class="ic"><use href="#i-settings"/></svg></span><span class="more-nav-label">Impostazioni</span></button>
     </div>
 
-    <!-- Progetto attivo -->
-    <div class="more-section">
-      <div class="more-section-title">Progetto Attivo</div>
-      <div class="more-project-selector" onclick="closeMoreSheet();toggleSidebar()">
-        <div class="more-project-icon">🏗️</div>
-        <div class="more-project-info">
-          <div class="more-project-label">Progetto corrente</div>
-          <div class="more-project-name" id="more-progetto-nome">Nessun progetto</div>
-        </div>
-        <span class="more-project-arrow">›</span>
-      </div>
-      <!-- Lista progetti mobile -->
-      <ul id="more-progetti-list"></ul>
-      <button class="more-new-project-btn" onclick="closeMoreSheet();showModal('modal-progetto')">+ Nuovo Progetto</button>
+    <div class="more-section" id="more-projects-section">
+      <div class="more-section-title">Progetti</div>
+      <span id="more-progetto-nome" hidden></span>
+      <ul id="more-progetti-list" class="project-list"></ul>
+      <button type="button" class="more-new-project-btn" id="more-new-project-nav" onclick="closeMoreSheet();showModal('modal-progetto')"><svg class="ic"><use href="#i-plus"/></svg>Nuovo progetto</button>
     </div>
 
-    <!-- Account -->
     <div class="more-section">
       <div class="more-section-title">Account</div>
       <div class="more-auth-box" id="more-auth-logged-out">
+        <p class="more-auth-hint">Accedi per salvare i dati online e usarli da ogni dispositivo.</p>
         <div class="more-auth-actions">
-          <button class="more-auth-btn primary" onclick="closeMoreSheet();showLoginUI()">🔓 Accedi</button>
-          <button class="more-auth-btn primary" onclick="closeMoreSheet();showSignUpUI()">✍️ Registrati</button>
+          <button type="button" class="btn-primary btn-sm" onclick="closeMoreSheet();showLoginUI()">Accedi</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="closeMoreSheet();showSignUpUI()">Registrati</button>
         </div>
       </div>
       <div class="more-auth-box" id="more-auth-logged-in" style="display:none;">
         <div class="more-auth-user">
-          <div class="more-auth-avatar">👤</div>
+          <div class="user-avatar"><svg class="ic"><use href="#i-user"/></svg></div>
           <div class="more-auth-info">
             <div class="more-auth-name" id="more-auth-email">utente@esempio.it</div>
-            <div class="more-auth-role">Utente autenticato</div>
+            <div class="more-auth-role">Dati salvati online</div>
           </div>
-        </div>
-        <div class="more-auth-actions">
-          <button class="more-auth-btn danger" onclick="closeMoreSheet();handleSignOut()">🚪 Logout</button>
+          <button type="button" class="btn-ghost btn-sm danger" onclick="closeMoreSheet();handleSignOut()">Esci</button>
         </div>
       </div>
     </div>
 
-    <!-- Tema -->
     <div class="more-section">
-      <div class="more-section-title">Aspetto</div>
-      <div class="more-theme-row">
-        <div class="more-theme-left">
-          <span id="more-theme-icon">🌙</span>
+      <div class="more-list">
+        <label class="more-row" for="more-theme-toggle">
+          <svg class="ic" id="more-theme-icon"><use href="#i-moon"/></svg>
           <span id="more-theme-label">Tema scuro</span>
-        </div>
-        <label class="toggle-switch">
-          <input type="checkbox" id="more-theme-toggle" onchange="window.toggleThemeManual&&window.toggleThemeManual()" />
-          <span class="toggle-slider"></span>
+          <span class="toggle-switch">
+            <input type="checkbox" id="more-theme-toggle" onchange="window.toggleThemeManual&&window.toggleThemeManual()" />
+            <span class="toggle-slider" aria-hidden="true"></span>
+          </span>
         </label>
-      </div>
-    </div>
-
-    <!-- Azioni backup -->
-    <div class="more-section">
-      <div class="more-section-title">Dati</div>
-      <div class="more-action-row">
-        <button class="more-action-btn" onclick="closeMoreSheet();exportAllData()">
-          <span class="icon">📤</span>
-          <span>Esporta</span>
-        </button>
-        <button class="more-action-btn" onclick="closeMoreSheet();triggerImportBackup()">
-          <span class="icon">📥</span>
-          <span>Importa</span>
-        </button>
-        <button class="more-action-btn" onclick="closeMoreSheet();mobileNav('impostazioni')">
-          <span class="icon">⚙️</span>
-          <span>Impostazioni</span>
-        </button>
+        <button type="button" class="more-row" onclick="closeMoreSheet();exportAllData()"><svg class="ic"><use href="#i-download"/></svg><span>Scarica backup</span></button>
+        <button type="button" class="more-row" onclick="closeMoreSheet();triggerImportBackup()"><svg class="ic"><use href="#i-upload"/></svg><span>Ripristina backup</span></button>
+        <button type="button" class="more-row" onclick="mobileNav('contatti')"><svg class="ic"><use href="#i-help"/></svg><span>Assistenza</span></button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-/* ===== MOBILE NAV CONTROLLER ===== */
-(function() {
-  // Mappa sezione → id bottone bottom nav
-  var MAIN_SECTIONS = {
-    'dashboard': 'bn-home',
-    'lavori': 'bn-lavori',
-    'spese': 'bn-spese',
-    'fornitori': 'bn-fornitori',
-    'documenti': 'bn-client-documents'
-  };
-  var OTHER_SECTIONS = ['computo','scadenze','documenti','contatti','impostazioni'];
+/* ===== NAVIGAZIONE MOBILE ===== */
+(function () {
+  var BOTTOM = ['dashboard', 'lavori', 'spese', 'fornitori', 'documenti'];
 
-  // Aggiorna stato attivo bottom nav
-  window._updateBottomNav = function(section) {
-    document.querySelectorAll('.bn-item').forEach(function(el){ el.classList.remove('active'); });
-    var id = MAIN_SECTIONS[section];
-    if (id) {
-      var el = document.getElementById(id);
-      if (el) el.classList.add('active');
-    } else {
-      // Sezione "altro" — evidenzia il pulsante Altro
-      var btnAltro = document.getElementById('bn-altro');
-      if (btnAltro) btnAltro.classList.add('active');
-    }
+  window._updateBottomNav = function (section) {
+    var inBar = BOTTOM.indexOf(section) !== -1 && document.querySelector('.bn-item[data-nav="' + section + '"]');
+    var altro = document.getElementById('bn-altro');
+    if (altro) altro.classList.toggle('active', !inBar);
   };
 
-  // Navigazione mobile: chiama showSection + aggiorna bottom nav
-  window.mobileNav = function(section) {
+  window.mobileNav = function (section) {
     closeMoreSheet();
-    if (typeof window.showSection === 'function') {
-      window.showSection(section);
-    }
-    window._updateBottomNav(section);
+    if (typeof window.showSection === 'function') window.showSection(section);
   };
 
-  // Apri More Sheet
-  window.openMoreSheet = function() {
+  window.openMoreSheet = function () {
     var overlay = document.getElementById('more-sheet-overlay');
-    if (overlay) {
-      overlay.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-      // Sincronizza lista progetti
-      syncMoreSheetProjects();
-      syncMoreSheetAuth();
-      syncMoreSheetTheme();
-    }
+    if (!overlay) return;
+    syncMoreSheet();
+    overlay.classList.remove('hidden');
+    document.body.classList.add('has-modal');
   };
 
-  // Chiudi More Sheet
-  window.closeMoreSheet = function() {
+  window.closeMoreSheet = function () {
     var overlay = document.getElementById('more-sheet-overlay');
-    if (overlay) {
-      overlay.classList.add('hidden');
-      document.body.style.overflow = '';
-    }
+    if (!overlay || overlay.classList.contains('hidden')) return;
+    overlay.classList.add('hidden');
+    document.body.classList.remove('has-modal');
   };
 
-  // Sincronizza nome progetto attivo nel more sheet
-  function syncMoreSheetProjects() {
-    // Copia da sidebar
-    var sidebarName = document.getElementById('progetto-attivo-name');
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMoreSheet(); });
+
+  function syncMoreSheet() {
+    var name = document.getElementById('progetto-attivo-name');
     var moreName = document.getElementById('more-progetto-nome');
-    if (sidebarName && moreName) {
-      moreName.textContent = sidebarName.textContent || 'Nessun progetto';
-    }
-    // Copia lista progetti dalla sidebar
+    if (name && moreName) moreName.textContent = name.textContent || 'Nessun progetto';
     var sidebarList = document.getElementById('progetti-list');
     var moreList = document.getElementById('more-progetti-list');
-    if (sidebarList && moreList) {
-      moreList.innerHTML = sidebarList.innerHTML;
-      // Fix onclick sui li clonati
-      moreList.querySelectorAll('li').forEach(function(li) {
-        var originalLi = sidebarList.querySelector('li[data-id="' + li.dataset.id + '"]');
-        li.addEventListener('click', function() {
-          if (originalLi) originalLi.click();
-          closeMoreSheet();
-        });
-      });
-    }
-  }
+    if (sidebarList && moreList) moreList.innerHTML = sidebarList.innerHTML;
 
-  // Sincronizza stato auth nel more sheet
-  function syncMoreSheetAuth() {
     var userInfo = document.getElementById('auth-user-info');
     var loggedIn = userInfo && userInfo.style.display !== 'none';
-    var boxOut = document.getElementById('more-auth-logged-out');
-    var boxIn = document.getElementById('more-auth-logged-in');
-    if (boxOut) boxOut.style.display = loggedIn ? 'none' : 'block';
-    if (boxIn) boxIn.style.display = loggedIn ? 'block' : 'none';
-    // Copia email
-    var sidebarEmail = document.getElementById('sidebar-user-email');
-    var moreEmail = document.getElementById('more-auth-email');
-    if (sidebarEmail && moreEmail) {
-      moreEmail.textContent = sidebarEmail.textContent;
-    }
+    document.getElementById('more-auth-logged-out').style.display = loggedIn ? 'none' : 'block';
+    document.getElementById('more-auth-logged-in').style.display = loggedIn ? 'block' : 'none';
+    var email = document.getElementById('sidebar-user-email');
+    if (email) document.getElementById('more-auth-email').textContent = email.textContent;
+    syncTheme();
   }
 
-  // Sincronizza tema nel more sheet
-  function syncMoreSheetTheme() {
-    var isDark = document.body.classList.contains('theme-dark');
+  function syncTheme() {
+    var isDark = document.body.classList.contains('theme-dark') ||
+      (!document.body.classList.contains('theme-light') && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var toggle = document.getElementById('more-theme-toggle');
-    var icon = document.getElementById('more-theme-icon');
-    var label = document.getElementById('more-theme-label');
     if (toggle) toggle.checked = isDark;
-    if (icon) icon.textContent = isDark ? '☀️' : '🌙';
-    if (label) label.textContent = isDark ? 'Tema chiaro' : 'Tema scuro';
+    var icon = document.getElementById('more-theme-icon');
+    if (icon) icon.innerHTML = '<use href="#i-' + (isDark ? 'sun' : 'moon') + '"/>';
+    var label = document.getElementById('more-theme-label');
+    if (label) label.textContent = 'Tema scuro';
   }
 
-  // Patch showSection per aggiornare bottom nav automaticamente
-  document.addEventListener('DOMContentLoaded', function() {
-    // Attende che il modulo JS carichi showSection
-    var attempts = 0;
-    var interval = setInterval(function() {
-      attempts++;
-      if (typeof window.showSection === 'function') {
-        var orig = window.showSection;
-        window.showSection = function(section) {
-          orig.apply(this, arguments);
-          window._updateBottomNav(section);
-        };
-        clearInterval(interval);
-      }
-      if (attempts > 50) clearInterval(interval);
-    }, 100);
-
-    // Aggiorna tema more sheet quando cambia
-    var observer = new MutationObserver(function() {
-      var toggle = document.getElementById('more-theme-toggle');
-      if (!toggle) return;
-      var isDark = document.body.classList.contains('theme-dark');
-      toggle.checked = isDark;
-      var icon = document.getElementById('more-theme-icon');
-      var label = document.getElementById('more-theme-label');
-      if (icon) icon.textContent = isDark ? '☀️' : '🌙';
-      if (label) label.textContent = isDark ? 'Tema chiaro' : 'Tema scuro';
-    });
-    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('DOMContentLoaded', function () {
+    new MutationObserver(syncTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   });
-
 })();
 </script>
 

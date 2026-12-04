@@ -23,11 +23,19 @@ export async function loadFromSupabase() {
     })) : [];
 
     if (progetti.length === 0) {
-      console.log('Nessun progetto su Supabase, uso localStorage');
+      // Account vuoto: se ci sono dati creati in modalità ospite, li carichiamo sull'account
+      const locali = storageService.state.progetti || [];
+      if (locali.some(p => !isRemoteId(p.id))) {
+        await pushLocalToSupabase();
+        return true;
+      }
       return false;
     }
 
-    const progettoAttivoId = storageService.state.progettoAttivoId || progetti[0]?.id || null;
+    const currentActive = storageService.state.progettoAttivoId;
+    const progettoAttivoId = progetti.some(p => p.id === currentActive) ? currentActive : (progetti[0]?.id || null);
+    // Conserva i metadati solo locali (es. gruppo computo di provenienza)
+    const localLavori = new Map((storageService.state.lavori || []).map(l => [l.id, l]));
     let lavori = [], spese = [], scadenze = [];
 
     for (const p of progetti) {
@@ -42,7 +50,9 @@ export async function loadFromSupabase() {
         preventivo: l.preventivo || 0, avanzamento: l.avanzamento || 0,
         priorita: l.priorita || 'normale', note: l.note || '',
         dataInizio: l.data_inizio || '', dataFine: l.data_fine || '',
-        fornitoreId: l.fornitore_id || ''
+        fornitoreId: l.fornitore_id || '',
+        computoId: localLavori.get(l.id)?.computoId,
+        computoNome: localLavori.get(l.id)?.computoNome
       })));
       if (speseRes.success) spese = spese.concat(speseRes.data.map(s => ({
         id: s.id, progettoId: s.progetto_id, descrizione: s.descrizione,
@@ -211,5 +221,178 @@ export async function saveScadenzaToSupabase(scadenza) {
   } catch (err) {
     console.error('saveScadenzaToSupabase error:', err);
     return false;
+  }
+}
+
+
+// ===== SINCRONIZZAZIONE INCREMENTALE =====
+// Ogni modifica locale viene replicata su Supabase quando l'utente è autenticato.
+// Gli ID locali (non UUID) vengono sostituiti con l'UUID generato da Supabase,
+// aggiornando anche i riferimenti incrociati (lavoroId, fornitoreId, progettoId).
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isRemoteId = id => UUID_RE.test(String(id || ''));
+const uuidOrNull = id => (isRemoteId(id) ? id : null);
+const numOr0 = n => Number(n) || 0;
+
+const ENTITIES = {
+  progetti: {
+    create: r => supabaseService.createProgetto(r),
+    update: (id, r) => supabaseService.updateProgetto(id, r),
+    remove: id => supabaseService.deleteProgetto(id),
+    toRow: p => ({
+      nome: p.nome, indirizzo: p.indirizzo || null, budget: numOr0(p.budget),
+      data_inizio: p.dataInizio || null, data_fine: p.dataFine || null, note: p.note || null
+    })
+  },
+  lavori: {
+    create: r => supabaseService.createLavoro(r),
+    update: (id, r) => supabaseService.updateLavoro(id, r),
+    remove: id => supabaseService.deleteLavoro(id),
+    toRow: l => ({
+      progetto_id: l.progettoId, nome: l.nome, categoria: l.categoria, stato: l.stato,
+      preventivo: numOr0(l.preventivo), avanzamento: numOr0(l.avanzamento),
+      priorita: l.priorita || 'normale', note: l.note || null,
+      data_inizio: l.dataInizio || null, data_fine: l.dataFine || null,
+      fornitore_id: uuidOrNull(l.fornitoreId)
+    })
+  },
+  spese: {
+    create: r => supabaseService.createSpesa(r),
+    update: (id, r) => supabaseService.updateSpesa(id, r),
+    remove: id => supabaseService.deleteSpesa(id),
+    toRow: s => ({
+      progetto_id: s.progettoId, descrizione: s.descrizione, importo: numOr0(s.importo),
+      categoria: s.categoria, data: s.data || null, lavoro_id: uuidOrNull(s.lavoroId),
+      fornitore_id: uuidOrNull(s.fornitoreId), pagamento: s.pagamento,
+      ricevuta: !!s.ricevuta, note: s.note || null
+    })
+  },
+  fornitori: {
+    create: r => supabaseService.createFornitore(r),
+    update: (id, r) => supabaseService.updateFornitore(id, r),
+    remove: id => supabaseService.deleteFornitore(id),
+    toRow: f => ({
+      nome: f.nome, tipo: f.tipo, tel: f.tel || null, email: f.email || null,
+      piva: f.piva || null, rating: numOr0(f.rating), note: f.note || null
+    })
+  },
+  scadenze: {
+    create: r => supabaseService.createScadenza(r),
+    update: (id, r) => supabaseService.updateScadenza(id, r),
+    remove: id => supabaseService.deleteScadenza(id),
+    toRow: s => ({
+      progetto_id: s.progettoId, titolo: s.titolo, data: s.data || null,
+      tipo: s.tipo, lavoro_id: uuidOrNull(s.lavoroId), note: s.note || null
+    })
+  }
+};
+
+// Riferimenti da aggiornare quando un ID locale diventa UUID
+const REFERENCES = {
+  progetti: [['lavori', 'progettoId'], ['spese', 'progettoId'], ['scadenze', 'progettoId']],
+  lavori: [['spese', 'lavoroId'], ['scadenze', 'lavoroId']],
+  fornitori: [['lavori', 'fornitoreId'], ['spese', 'fornitoreId']],
+  spese: [],
+  scadenze: []
+};
+
+const idAliases = new Map();   // idLocale -> UUID
+const queues = new Map();      // coda per record, evita create duplicati
+let syncListeners = [];
+
+export function onSyncState(fn) { syncListeners.push(fn); }
+let pendingOps = 0;
+function notify(extra) { syncListeners.forEach(fn => { try { fn({ pending: pendingOps, ...extra }); } catch {} }); }
+
+let cachedUser = { value: null, at: 0 };
+async function getUserCached() {
+  if (Date.now() - cachedUser.at < 30000) return cachedUser.value;
+  const user = await supabaseService.getCurrentUser();
+  cachedUser = { value: user, at: Date.now() };
+  return user;
+}
+export function resetSyncUserCache() { cachedUser = { value: null, at: 0 }; }
+
+function resolveId(id) {
+  let cur = id;
+  while (idAliases.has(cur)) cur = idAliases.get(cur);
+  return cur;
+}
+
+function swapId(kind, oldId, newId) {
+  const st = storageService.state;
+  idAliases.set(oldId, newId);
+  const rec = (st[kind] || []).find(x => x.id === oldId);
+  if (rec) rec.id = newId;
+  if (kind === 'progetti' && st.progettoAttivoId === oldId) st.progettoAttivoId = newId;
+  REFERENCES[kind].forEach(([coll, field]) => {
+    (st[coll] || []).forEach(r => { if (r[field] === oldId) r[field] = newId; });
+  });
+  storageService.saveData();
+}
+
+function enqueue(key, task) {
+  const prev = queues.get(key) || Promise.resolve();
+  pendingOps++; notify();
+  const next = prev.then(task).catch(err => {
+    console.warn('[sync]', err);
+    notify({ error: err?.message || String(err) });
+  }).finally(() => { pendingOps--; notify(); });
+  queues.set(key, next);
+  return next;
+}
+
+/** Crea o aggiorna su Supabase il record locale con questo id. */
+export function syncUpsert(kind, id) {
+  const cfg = ENTITIES[kind];
+  if (!cfg || !id) return Promise.resolve();
+  return enqueue(kind + ':' + id, async () => {
+    const user = await getUserCached();
+    if (!user) return;
+    const curId = resolveId(id);
+    const rec = (storageService.state[kind] || []).find(x => x.id === curId);
+    if (!rec) return;
+    // I figli possono essere sincronizzati solo se il progetto è già su Supabase
+    if (rec.progettoId !== undefined && !isRemoteId(rec.progettoId)) return;
+    const row = cfg.toRow(rec);
+    if (isRemoteId(curId)) {
+      const res = await cfg.update(curId, row);
+      if (!res.success) throw new Error(res.error);
+    } else {
+      const res = await cfg.create(row);
+      if (!res.success) throw new Error(res.error);
+      if (res.data?.id) {
+        swapId(kind, curId, res.data.id);
+        window.renderAll?.();
+      }
+    }
+  });
+}
+
+/** Elimina da Supabase un record (solo se ha già un UUID remoto). */
+export function syncDelete(kind, id) {
+  const cfg = ENTITIES[kind];
+  if (!cfg || !id) return Promise.resolve();
+  return enqueue(kind + ':' + id, async () => {
+    const curId = resolveId(id);
+    if (!isRemoteId(curId)) return;
+    const user = await getUserCached();
+    if (!user) return;
+    const res = await cfg.remove(curId);
+    if (!res.success) throw new Error(res.error);
+  });
+}
+
+/** Carica sull'account i dati creati in modalità ospite. */
+export async function pushLocalToSupabase() {
+  const st = storageService.state;
+  for (const f of [...(st.fornitori || [])]) await syncUpsert('fornitori', f.id);
+  for (const p of [...(st.progetti || [])]) {
+    await syncUpsert('progetti', p.id);
+    const pid = resolveId(p.id);
+    for (const l of st.lavori.filter(x => x.progettoId === pid)) await syncUpsert('lavori', l.id);
+    for (const s of st.spese.filter(x => x.progettoId === pid)) await syncUpsert('spese', s.id);
+    for (const s of st.scadenze.filter(x => x.progettoId === pid)) await syncUpsert('scadenze', s.id);
   }
 }
