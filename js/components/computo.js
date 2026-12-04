@@ -178,7 +178,8 @@ ${text.substring(0, 14000)}`;
 
   // Fallback: se il proxy Vercel non risponde (errore non recuperabile), chiama Gemini direttamente
   // (chiave passata come query param, più compatibile dell'header x-goog-api-key)
-  if (!response.ok && isProxy && [401, 404, 500].includes(response.status)) {
+  // Solo in sviluppo locale, se è configurata una chiave: in produzione la chiave è solo sul server
+  if (!response.ok && isProxy && AI_CONFIG.GEMINI_API_KEY && [401, 404, 500].includes(response.status)) {
     console.warn('Proxy non disponibile (status ' + response.status + '), fallback a Gemini diretto');
     const model = AI_CONFIG.GEMINI_MODEL;
     response = await callGeminiWithRetry(() => fetch(

@@ -5,6 +5,6 @@
 
 export const AI_CONFIG = {
   GEMINI_API_KEY: '',
-  GEMINI_MODEL: 'gemini-2.0-flash',
+  GEMINI_MODEL: 'gemini-3.8-flash', // gemini-2.0-flash è stato spento da Google il 1/6/2026
   GEMINI_ENDPOINT: '/api/gemini'
 };
