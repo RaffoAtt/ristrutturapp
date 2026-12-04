@@ -1,8 +1,8 @@
 // ===== AUTENTICAZIONE + FLUSSO INVITI =====
 
 import { supabaseService } from '../services/supabaseService.js';
-import { showToast } from './ui.js';
-import { loadFromSupabase } from '../services/syncService.js';
+import { showToast, showModal, hideModal } from './ui.js';
+import { loadFromSupabase, resetSyncUserCache } from '../services/syncService.js';
 import {
   roleService, fetchUserProfile, isAdmin, isClient,
   applyClientMode, removeClientMode, resetRole,
@@ -122,7 +122,7 @@ async function handleInviteToken(token) {
 function showInviteSignupUI(inviteData) {
   const nomeProgetto = inviteData.progetti?.nome || 'un progetto';
   const loginContainer = document.getElementById('login-container');
-  if (loginContainer) loginContainer.classList.remove('hidden');
+  if (loginContainer) showModal('login-container');
 
   // Nascondi login, mostra signup
   const loginForm = document.getElementById('login-form');
@@ -135,11 +135,9 @@ function showInviteSignupUI(inviteData) {
   if (inviteBanner) {
     inviteBanner.style.display = 'block';
     inviteBanner.innerHTML =
-      '<div style="background:rgba(0,122,255,.08);border:1px solid rgba(0,122,255,.2);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#007AFF;text-align:center;">' +
-      '<div style="font-size:20px;margin-bottom:4px;">🔗</div>' +
-      '<div style="font-weight:700;margin-bottom:2px;">Sei stato invitato!</div>' +
-      '<div style="opacity:.85;">Registrati per accedere al progetto<br><strong>' + nomeProgetto + '</strong></div>' +
-      '</div>';
+      '<div class="invite-notice"><strong>Sei stato invitato a seguire un cantiere</strong>' +
+      '<span>Crea il tuo account per vedere avanzamento, costi e documenti di <b></b>.</span></div>';
+    inviteBanner.querySelector('b').textContent = nomeProgetto;
   }
 }
 
@@ -207,7 +205,14 @@ export async function handleSignIn() {
   }
 
   try {
-    const result = await supabaseService.signIn(email, password);
+    const submitBtn = document.querySelector('#login-form button[type=submit]');
+    submitBtn?.setAttribute('aria-busy', 'true');
+    if (submitBtn) submitBtn.disabled = true;
+    const result = await supabaseService.signIn(email, password).finally(() => {
+      submitBtn?.removeAttribute('aria-busy');
+      if (submitBtn) submitBtn.disabled = false;
+    });
+    resetSyncUserCache();
     if (result.success) {
       currentUser = result.user;
       const profile = await fetchUserProfile(currentUser.id);
@@ -226,7 +231,8 @@ export async function handleSignIn() {
       const inviteBanner = document.getElementById('invite-banner');
       if (inviteBanner) inviteBanner.style.display = 'none';
     } else {
-      showToast('Credenziali non valide: ' + result.error);
+      showToast('Email o password non corrette. Controlla e riprova.');
+      console.warn('signIn:', result.error);
     }
   } catch (error) {
     showToast('Errore: ' + error.message);
@@ -239,6 +245,7 @@ export async function handleSignOut() {
     const result = await supabaseService.signOut();
     if (result.success) {
       currentUser = null;
+      resetSyncUserCache();
       resetRole();
       removeClientMode();
       document.body.classList.add('guest-mode');
@@ -282,7 +289,7 @@ export function showLoginUI() {
   if (loginForm) loginForm.classList.remove('hidden');
   if (signupForm) signupForm.classList.add('hidden');
   const loginContainer = document.getElementById('login-container');
-  if (loginContainer) loginContainer.classList.remove('hidden');
+  if (loginContainer) showModal('login-container');
   // Nascondi banner invito
   const inviteBanner = document.getElementById('invite-banner');
   if (inviteBanner) inviteBanner.style.display = 'none';
@@ -294,12 +301,12 @@ export function showSignUpUI() {
   if (loginForm) loginForm.classList.add('hidden');
   if (signupForm) signupForm.classList.remove('hidden');
   const loginContainer = document.getElementById('login-container');
-  if (loginContainer) loginContainer.classList.remove('hidden');
+  if (loginContainer) showModal('login-container');
 }
 
 export function hideLoginUI() {
   const loginContainer = document.getElementById('login-container');
-  if (loginContainer) loginContainer.classList.add('hidden');
+  if (loginContainer) hideModal('login-container');
 }
 
 export function showAuthUI() {
@@ -318,14 +325,15 @@ function showGuestWarning() {
 
   const banner = document.createElement('div');
   banner.id = 'guest-warning-banner';
+  banner.className = 'guest-notice';
+  banner.setAttribute('role', 'status');
   banner.innerHTML =
-    '<div style="position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(255,149,0,0.97);color:white;padding:16px 20px;border-radius:16px;z-index:8000;max-width:380px;width:90%;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,0.3);font-size:14px;animation:toastIn 0.3s ease;">' +
-    '<div style="font-size:22px;margin-bottom:8px;">⚠️ Modalità Ospite</div>' +
-    '<div style="line-height:1.5;margin-bottom:14px;">Stai usando l\'app <strong>senza accedere</strong>.<br>I dati verranno <strong>persi</strong> al termine della sessione.</div>' +
-    '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
-    '<button onclick="window.showLoginUI?.();document.getElementById(\'guest-warning-banner\')?.remove();" style="background:white;color:#FF9500;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Accedi ora</button>' +
-    '<button onclick="document.getElementById(\'guest-warning-banner\')?.remove();" style="background:transparent;color:white;border:1.5px solid rgba(255,255,255,0.8);padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Continua senza login</button>' +
-    '</div></div>';
+    '<div class="guest-notice-text"><strong>Stai usando l\'app senza account</strong>' +
+    '<span>I dati restano solo su questo browser. Accedi per salvarli online e ritrovarli su ogni dispositivo.</span></div>' +
+    '<div class="guest-notice-actions">' +
+    '<button type="button" class="btn-primary btn-sm" onclick="window.showLoginUI?.();document.getElementById(\'guest-warning-banner\')?.remove();">Accedi</button>' +
+    '<button type="button" class="btn-ghost btn-sm" onclick="document.getElementById(\'guest-warning-banner\')?.remove();">Più tardi</button>' +
+    '</div>';
   document.body.appendChild(banner);
   setTimeout(() => banner?.remove(), 15000);
 }

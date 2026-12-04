@@ -13,15 +13,15 @@ export const catIcons = {
 };
 
 export const catColors = {
-  'Muratura': '#FF9500',
-  'Impianti Elettrici': '#FFCC00',
-  'Impianti Idraulici': '#007AFF',
-  'Pavimenti e Rivestimenti': '#34C759',
-  'Serramenti': '#5AC8FA',
-  'Pittura e Intonaci': '#AF52DE',
-  'Strutture': '#FF3B30',
-  'Coperture': '#FF6B35',
-  'Altro': '#8E8E93'
+  'Muratura': '#B8622B',
+  'Impianti Elettrici': '#D19A00',
+  'Impianti Idraulici': '#2F6FB3',
+  'Pavimenti e Rivestimenti': '#3C8A5F',
+  'Serramenti': '#3E8C99',
+  'Pittura e Intonaci': '#8A5DA8',
+  'Strutture': '#B23A33',
+  'Coperture': '#9A6B3F',
+  'Altro': '#7D8783'
 };
 
 export const spesaIcons = {
@@ -33,14 +33,17 @@ export const spesaIcons = {
   'Altro': '📦'
 };
 
-export const spesaColors = {
-  'Materiali': 'rgba(255,149,0,.15)',
-  'Manodopera': 'rgba(0,122,255,.15)',
-  'Noleggio': 'rgba(52,199,89,.15)',
-  'Progettazione': 'rgba(175,82,222,.15)',
-  'Permessi': 'rgba(255,59,48,.15)',
-  'Altro': 'rgba(142,142,147,.15)'
+// Colori pieni per i grafici; le versioni tenui servono per lo sfondo delle icone
+export const spesaHex = {
+  'Materiali': '#C27A1A',
+  'Manodopera': '#1F4E8C',
+  'Noleggio': '#3C8A5F',
+  'Progettazione': '#7A5BA6',
+  'Permessi': '#B23A33',
+  'Altro': '#7D8783'
 };
+
+export const spesaColors = Object.fromEntries(Object.entries(spesaHex).map(([k, v]) => [k, v + '24']));
 
 export const statoLabel = {
   da_fare: 'Da fare',
@@ -53,7 +56,7 @@ export const statoLabel = {
 };
 
 export const sectionTitles = {
-  dashboard: 'Dashboard',
+  dashboard: 'Panoramica',
   lavori: 'Lavori',
   spese: 'Spese',
   computo: 'Computo Metrico',

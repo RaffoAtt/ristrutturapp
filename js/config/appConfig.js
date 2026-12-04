@@ -10,7 +10,7 @@ export const APP_CONFIG = {
   appIcon:     '🏗️',
 
   // ── COLORE PRIMARIO ───────────────────────────────────────
-  primaryColor: '#007AFF',
+  primaryColor: '#1F4E8C',   // blu progetto; nel tema scuro si usa una variante più chiara
 
   // ── FUNZIONALITÀ ─────────────────────────────────────────
   showDocumenti: true,   // Mostra sezione Documenti condivisi

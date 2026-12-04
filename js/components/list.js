@@ -2,9 +2,23 @@
 // Rendering di Lavori, Spese, Fornitori, Scadenze
 
 import { storageService } from '../services/storageService.js';
-import { escHtml, fmtEur, fmtData, uid, daysDiff } from '../utils/helpers.js';
+import { escHtml, fmtEur, fmtData, uid, daysDiff, icon, parseDate } from '../utils/helpers.js';
+import { scadenzaBadge } from './dashboard.js';
 import { catIcons, catColors, spesaIcons, spesaColors, statoLabel } from '../utils/constants.js';
-import { showToast, showConfirm } from './ui.js';
+import { showToast, showConfirm, hideModal, showModal } from './ui.js';
+import { syncUpsert, syncDelete } from '../services/syncService.js';
+
+// Evidenzia il campo da correggere invece di un messaggio generico
+export function invalid(id, msg) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.add('is-invalid');
+    el.setAttribute('aria-invalid', 'true');
+    el.focus();
+    el.addEventListener('input', () => { el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid'); }, { once: true });
+  }
+  showToast(msg);
+}
 
 // ===== LAVORI =====
 
@@ -27,43 +41,44 @@ export function renderLavori() {
   if (!el) return;
 
   if (!lavori.length) {
-    el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔨</div><h3>Nessun lavoro</h3><p>Aggiungi il primo lavoro al progetto</p></div>';
+    const filtered = lavoriFilter !== 'all' || search;
+    el.innerHTML = filtered
+      ? '<div class="empty-state"><h3>Nessun lavoro corrisponde</h3><p>Prova a cambiare filtro o testo di ricerca.</p></div>'
+      : '<div class="empty-state"><h3>Nessun lavoro in questo progetto</h3><p>Aggiungi le lavorazioni una per una, oppure importa il computo metrico e crea tutto in un passaggio.</p><button type="button" class="btn-primary page-action" onclick="openModalLavoro()">Aggiungi lavoro</button></div>';
     return;
   }
 
   const renderCard = (l) => {
     const color = catColors[l.categoria] || '#8E8E93';
-    const icon = catIcons[l.categoria] || '📦';
+    const catIcon = catIcons[l.categoria] || '📦';
     const stato = statoLabel[l.stato] || l.stato;
     const avz = Number(l.avanzamento) || 0;
-    return `<div class="lavoro-card" onclick="openDettaglioLavoro('${l.id}')">
+    const quick = [];
+    if (l.stato !== 'in_corso' && l.stato !== 'completato') quick.push(`<button type="button" class="quick-btn" onclick="event.stopPropagation();setLavoroStato('${l.id}','in_corso')">${icon('play')}Avvia</button>`);
+    if (avz < 100 && l.stato !== 'completato') quick.push(`<button type="button" class="quick-btn" onclick="event.stopPropagation();avanzaLavoro('${l.id}',10)">+10%</button>`);
+    if (l.stato !== 'completato') quick.push(`<button type="button" class="quick-btn ok" onclick="event.stopPropagation();setLavoroStato('${l.id}','completato')">${icon('check')}Completa</button>`);
+    return `<article class="lavoro-card" tabindex="0" role="button" aria-label="Apri ${escHtml(l.nome)}" onclick="openDettaglioLavoro('${l.id}')" onkeydown="if(event.key==='Enter')openDettaglioLavoro('${l.id}')">
       <div class="lavoro-card-top">
-        <div class="lavoro-card-icon" style="background:${color}22">${icon}</div>
+        <div class="lavoro-card-icon" style="--cat:${color}">${catIcon}</div>
         <div class="lavoro-card-info">
-          <div class="lavoro-card-name">${escHtml(l.nome)}</div>
-          <div class="lavoro-card-cat">${escHtml(l.categoria || 'Altro')}</div>
+          <h3 class="lavoro-card-name">${escHtml(l.nome)}</h3>
+          <div class="lavoro-card-cat">${escHtml(l.categoria || 'Altro')}${l.priorita === 'alta' ? ' <span class="prio-alta">Priorità alta</span>' : ''}</div>
         </div>
-        <div class="lavoro-card-right">
-          <span class="stato-badge ${l.stato}">${stato}</span>
-        </div>
+        <span class="stato-badge ${l.stato}">${stato}</span>
       </div>
       <div class="lavoro-progress-row">
-        <div class="lavoro-prog-bar"><div class="lavoro-prog-fill" style="width:${avz}%;background:${color}"></div></div>
+        <div class="lavoro-prog-bar" role="progressbar" aria-label="Avanzamento" aria-valuenow="${avz}" aria-valuemin="0" aria-valuemax="100"><div class="lavoro-prog-fill" style="width:${avz}%;background:${color}"></div></div>
         <div class="lavoro-prog-pct">${avz}%</div>
       </div>
       <div class="lavoro-card-footer">
-        <div class="lavoro-preventivo">Preventivo: <strong>${fmtEur(l.preventivo)}</strong></div>
-        <div style="display:flex;gap:8px">
-          <button class="action-btn" onclick="event.stopPropagation();editLavoro('${l.id}')">✏️</button>
-          <button class="action-btn" onclick="event.stopPropagation();deleteLavoroConfirm('${l.id}')">🗑️</button>
+        <div class="lavoro-preventivo">${fmtEur(l.preventivo)}${l.dataFine ? `<span> — fine ${fmtData(l.dataFine)}</span>` : ''}</div>
+        <div class="lavoro-actions" onclick="event.stopPropagation()">
+          ${quick.length ? `<div class="lavoro-quick">${quick.join('')}</div>` : ''}
+          <button type="button" class="action-btn" aria-label="Modifica" onclick="event.stopPropagation();editLavoro('${l.id}')">${icon('edit')}</button>
+          <button type="button" class="action-btn danger" aria-label="Elimina" onclick="event.stopPropagation();deleteLavoroConfirm('${l.id}')">${icon('trash')}</button>
         </div>
       </div>
-      <div style="display:flex;gap:6px;padding:8px 0 2px;border-top:1px solid var(--bg3);margin-top:6px;flex-wrap:wrap;" onclick="event.stopPropagation()">
-        ${l.stato !== 'in_corso' && l.stato !== 'completato' ? `<button onclick="event.stopPropagation();setLavoroStato('${l.id}','in_corso')" style="flex:1;padding:7px 8px;font-size:12px;background:rgba(255,149,0,.12);color:#FF9500;border:1px solid #FF9500;border-radius:8px;cursor:pointer;font-weight:600;">🔄 Avvia</button>` : ''}
-        ${avz < 100 && l.stato !== 'completato' ? `<button onclick="event.stopPropagation();avanzaLavoro('${l.id}',10)" style="flex:1;padding:7px 8px;font-size:12px;background:rgba(0,122,255,.1);color:var(--blue);border:1px solid var(--blue);border-radius:8px;cursor:pointer;font-weight:600;">+10%</button>` : ''}
-        ${l.stato !== 'completato' ? `<button onclick="event.stopPropagation();setLavoroStato('${l.id}','completato')" style="flex:1;padding:7px 8px;font-size:12px;background:rgba(52,199,89,.12);color:#34C759;border:1px solid #34C759;border-radius:8px;cursor:pointer;font-weight:600;">✅ Completa</button>` : `<span style="flex:1;text-align:center;font-size:12px;color:#34C759;font-weight:600;padding:7px 0;">✅ Completato</span>`}
-      </div>
-    </div>`;
+    </article>`;
   };
 
   // Raggruppa per computo
@@ -77,38 +92,37 @@ export function renderLavori() {
   let html = '';
 
   Object.entries(gruppiComputo).forEach(([computoId, gruppo]) => {
-    const totGruppo = gruppo.lavori.reduce((s, l) => s + (l.preventivo || 0), 0);
-    html += `<div class="card" style="margin-bottom:12px;border-left:4px solid var(--blue);">
-      <div class="card-header">
+    const totGruppo = gruppo.lavori.reduce((s, l) => s + Number(l.preventivo || 0), 0);
+    html += `<section class="computo-group">
+      <header class="computo-group-head">
         <div>
-          <span class="card-title">📄 ${escHtml(gruppo.nome)}</span>
-          <div style="font-size:12px;color:var(--text3);margin-top:2px">${gruppo.lavori.length} voci · ${fmtEur(totGruppo)}</div>
+          <h2 class="group-title">${escHtml(gruppo.nome)}</h2>
+          <div class="group-meta">Da computo — ${gruppo.lavori.length} voci, ${fmtEur(totGruppo)}</div>
         </div>
-        <button class="btn-danger" style="padding:6px 12px;font-size:12px;"
-          onclick="deleteComputoGroupConfirm('${computoId}', '${escHtml(gruppo.nome)}')">
-          🗑️ Elimina gruppo
-        </button>
-      </div>
-      ${gruppo.lavori.map(renderCard).join('')}
-    </div>`;
+        <button type="button" class="btn-ghost btn-sm danger page-action" onclick="deleteComputoGroupConfirm('${computoId}')">${icon('trash')}<span>Elimina gruppo</span></button>
+      </header>
+      <div class="card-list grid-2">${gruppo.lavori.map(renderCard).join('')}</div>
+    </section>`;
   });
 
   if (lavoriManuali.length) {
     if (Object.keys(gruppiComputo).length) {
-      html += `<div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin:12px 0 8px;padding:0 4px;">Lavori manuali</div>`;
+      html += `<h2 class="group-title list-subhead">Altri lavori</h2>`;
     }
-    html += lavoriManuali.map(renderCard).join('');
+    html += `<div class="card-list grid-2">${lavoriManuali.map(renderCard).join('')}</div>`;
   }
 
   el.innerHTML = html;
 }
 
-export function deleteComputoGroupConfirm(computoId, nomeComputo) {
+export function deleteComputoGroupConfirm(computoId) {
+  const nomeComputo = storageService.state.lavori.find(l => l.computoId === computoId)?.computoNome || 'computo';
   showConfirm(
-    'Elimina gruppo computo',
-    'Eliminare tutti i lavori importati da "' + nomeComputo + '"?',
+    'Eliminare il gruppo?',
+    'Tutti i lavori importati da "' + nomeComputo + '" verranno rimossi dal progetto.',
     '📄',
     () => {
+      storageService.state.lavori.filter(l => l.computoId === computoId).forEach(l => syncDelete('lavori', l.id));
       storageService.state.lavori = storageService.state.lavori.filter(l => l.computoId !== computoId);
       storageService.saveData();
       renderLavori();
@@ -120,7 +134,7 @@ export function deleteComputoGroupConfirm(computoId, nomeComputo) {
 
 export function openModalLavoro(id) {
   const l = id ? storageService.state.lavori.find(x => x.id === id) : null;
-  document.getElementById('modal-lavoro-title').textContent = l ? 'Modifica Lavoro' : 'Nuovo Lavoro';
+  document.getElementById('modal-lavoro-title').textContent = l ? 'Modifica lavoro' : 'Nuovo lavoro';
   document.getElementById('lav-nome').value = l?.nome || '';
   document.getElementById('lav-categoria').value = l?.categoria || 'Muratura';
   document.getElementById('lav-stato').value = l?.stato || 'da_fare';
@@ -134,11 +148,11 @@ export function openModalLavoro(id) {
   const sel = document.getElementById('lav-fornitore');
   if (sel) {
     const forn = storageService.getFornitori();
-    sel.innerHTML = '<option value="">-- Nessuno --</option>' + forn.map(f =>
+    sel.innerHTML = '<option value="">Nessuno</option>' + forn.map(f =>
       `<option value="${f.id}" ${l?.fornitoreId === f.id ? 'selected' : ''}>${escHtml(f.nome)}</option>`
     ).join('');
   }
-  document.getElementById('modal-lavoro').classList.remove('hidden');
+  showModal('modal-lavoro');
 }
 
 export function salvaLavoro() {
@@ -146,13 +160,13 @@ export function salvaLavoro() {
   if (!prog) { showToast('⚠️ Nessun progetto attivo'); return; }
   const id = document.getElementById('lav-id').value;
   const nome = document.getElementById('lav-nome').value.trim();
-  if (!nome) { showToast('⚠️ Inserisci il nome del lavoro'); return; }
+  if (!nome) return invalid('lav-nome', 'Inserisci il nome del lavoro');
   const obj = {
     id: id || uid(), progettoId: prog.id, nome,
     categoria: document.getElementById('lav-categoria').value,
     stato: document.getElementById('lav-stato').value,
     preventivo: parseFloat(document.getElementById('lav-preventivo').value) || 0,
-    avanzamento: parseInt(document.getElementById('lav-avanzamento').value) || 0,
+    avanzamento: Math.max(0, Math.min(100, parseInt(document.getElementById('lav-avanzamento').value) || 0)),
     dataInizio: document.getElementById('lav-data-inizio').value,
     dataFine: document.getElementById('lav-data-fine').value,
     fornitoreId: document.getElementById('lav-fornitore').value,
@@ -166,7 +180,8 @@ export function salvaLavoro() {
     storageService.state.lavori.push(obj);
   }
   storageService.saveData();
-  document.getElementById('modal-lavoro').classList.add('hidden');
+  syncUpsert('lavori', obj.id);
+  hideModal('modal-lavoro');
   renderLavori();
   window.renderDashboard?.();
   showToast(id ? '✅ Lavoro aggiornato' : '✅ Lavoro aggiunto');
@@ -177,10 +192,11 @@ export function setLavoroStato(id, stato) {
   if (idx < 0) return;
   storageService.state.lavori[idx].stato = stato;
   if (stato === 'completato') storageService.state.lavori[idx].avanzamento = 100;
-  if (stato === 'in_corso' && storageService.state.lavori[idx].avanzamento === 0) {
+  if (stato === 'in_corso' && !Number(storageService.state.lavori[idx].avanzamento)) {
     storageService.state.lavori[idx].avanzamento = 10;
   }
   storageService.saveData();
+  syncUpsert('lavori', id);
   renderLavori();
   window.renderDashboard?.();
   const msg = { in_corso: '🔄 Lavoro avviato', completato: '✅ Lavoro completato', sospeso: '⏸️ Lavoro sospeso' };
@@ -197,9 +213,10 @@ export function avanzaLavoro(id, step) {
     showToast('✅ Lavoro completato al 100%!');
   } else {
     if (storageService.state.lavori[idx].stato === 'da_fare') storageService.state.lavori[idx].stato = 'in_corso';
-    showToast('📈 Avanzamento: ' + nuovoAvz + '%');
+    showToast('Avanzamento: ' + nuovoAvz + '%');
   }
   storageService.saveData();
+  syncUpsert('lavori', id);
   renderLavori();
   window.renderDashboard?.();
 }
@@ -207,8 +224,10 @@ export function avanzaLavoro(id, step) {
 export function editLavoro(id) { openModalLavoro(id); }
 
 export function deleteLavoroConfirm(id) {
-  showConfirm('Elimina lavoro', 'Eliminare questo lavoro?', '🗑️', () => {
+  const nomeLav = storageService.state.lavori.find(l => l.id === id)?.nome || 'Questo lavoro';
+  showConfirm('Eliminare il lavoro?', '"' + nomeLav + '" verrà rimosso dal progetto. Le spese collegate restano.', '🗑️', () => {
     storageService.state.lavori = storageService.state.lavori.filter(l => l.id !== id);
+    syncDelete('lavori', id);
     storageService.saveData();
     renderLavori();
     window.renderDashboard?.();
@@ -219,7 +238,7 @@ export function deleteLavoroConfirm(id) {
 export function openDettaglioLavoro(id) {
   const l = storageService.state.lavori.find(x => x.id === id);
   if (!l) return;
-  document.getElementById('det-lav-title').textContent = escHtml(l.nome);
+  document.getElementById('det-lav-title').textContent = 'Dettaglio lavoro';
 
   // Inietta il contenuto principale nel body (NON sovrascrivere il body intero
   // perché client-features-container è un child che viene gestito da app.js)
@@ -228,14 +247,15 @@ export function openDettaglioLavoro(id) {
   const existingContainer = body.querySelector('#client-features-container');
   const mainContent = `
     <div class="det-lav-header">
-      <div class="det-lav-ico" style="background:${catColors[l.categoria] || '#8E8E93'}22">${catIcons[l.categoria] || '📦'}</div>
+      <div class="det-lav-ico" style="--cat:${catColors[l.categoria] || '#7D8783'}">${catIcons[l.categoria] || '📦'}</div>
       <div><div class="det-lav-name">${escHtml(l.nome)}</div><div class="det-lav-cat">${escHtml(l.categoria || '')}</div></div>
     </div>
     <div class="det-info-grid">
       <div class="det-info-item"><div class="det-info-label">Stato</div><div class="det-info-val"><span class="stato-badge ${l.stato}">${statoLabel[l.stato] || l.stato}</span></div></div>
       <div class="det-info-item"><div class="det-info-label">Avanzamento</div><div class="det-info-val">${l.avanzamento || 0}%</div></div>
       <div class="det-info-item"><div class="det-info-label">Preventivo</div><div class="det-info-val">${fmtEur(l.preventivo)}</div></div>
-      <div class="det-info-item"><div class="det-info-label">Priorità</div><div class="det-info-val">${l.priorita || 'normale'}</div></div>
+      <div class="det-info-item"><div class="det-info-label">Priorità</div><div class="det-info-val">${({ alta: 'Alta', normale: 'Normale', bassa: 'Bassa' })[l.priorita] || 'Normale'}</div></div>
+      ${l.fornitoreId ? `<div class="det-info-item"><div class="det-info-label">Fornitore</div><div class="det-info-val">${escHtml(storageService.state.fornitori.find(f => f.id === l.fornitoreId)?.nome || '—')}</div></div>` : ''}
       ${l.dataInizio ? `<div class="det-info-item"><div class="det-info-label">Inizio</div><div class="det-info-val">${fmtData(l.dataInizio)}</div></div>` : ''}
       ${l.dataFine ? `<div class="det-info-item"><div class="det-info-label">Fine prevista</div><div class="det-info-val">${fmtData(l.dataFine)}</div></div>` : ''}
     </div>
@@ -245,10 +265,10 @@ export function openDettaglioLavoro(id) {
   body.innerHTML = mainContent;
 
   document.getElementById('det-lav-edit-btn').onclick = () => {
-    document.getElementById('modal-dettaglio-lavoro').classList.add('hidden');
+    hideModal('modal-dettaglio-lavoro');
     openModalLavoro(id);
   };
-  document.getElementById('modal-dettaglio-lavoro').classList.remove('hidden');
+  showModal('modal-dettaglio-lavoro');
 
   // Carica note e pulsanti approvazione (async, non blocca l'apertura del modal)
   setTimeout(() => {
@@ -272,13 +292,16 @@ export function renderSpese() {
   let spese = storageService.getSpese();
   if (speseFilter !== 'all') spese = spese.filter(s => s.categoria === speseFilter);
   if (search) spese = spese.filter(s => s.descrizione.toLowerCase().includes(search));
+  spese = [...spese].sort((a, b) => (parseDate(b.data) || 0) - (parseDate(a.data) || 0));
 
   const el = document.getElementById('spese-summary');
   if (el) {
     const tot = spese.reduce((s, x) => s + Number(x.importo || 0), 0);
+    const senzaRicevuta = spese.filter(x => !x.ricevuta).length;
     el.innerHTML = `
-      <div class="spese-sum-item"><div class="spese-sum-label">Totale</div><div class="spese-sum-val">${fmtEur(tot)}</div></div>
-      <div class="spese-sum-item"><div class="spese-sum-label">Voci</div><div class="spese-sum-val">${spese.length}</div></div>
+      <div class="spese-sum-item"><div class="spese-sum-label">${speseFilter === 'all' ? 'Totale speso' : 'Totale ' + escHtml(speseFilter)}</div><div class="spese-sum-val">${fmtEur(tot)}</div></div>
+      <div class="spese-sum-item"><div class="spese-sum-label">Registrazioni</div><div class="spese-sum-val">${spese.length}</div></div>
+      <div class="spese-sum-item"><div class="spese-sum-label">Senza ricevuta</div><div class="spese-sum-val ${senzaRicevuta ? 'warn' : ''}">${senzaRicevuta}</div></div>
     `;
   }
 
@@ -286,38 +309,40 @@ export function renderSpese() {
   if (!list) return;
 
   if (!spese.length) {
-    list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🧾</div><h3>Nessuna spesa</h3><p>Registra la prima spesa del progetto</p></div>';
+    list.innerHTML = (speseFilter !== 'all' || search)
+      ? '<div class="empty-state"><h3>Nessuna spesa corrisponde</h3><p>Prova a cambiare categoria o testo di ricerca.</p></div>'
+      : '<div class="empty-state"><h3>Nessuna spesa registrata</h3><p>Registra fatture, acconti e acquisti: il residuo del budget si aggiorna da solo.</p><button type="button" class="btn-primary page-action" onclick="openModalSpesa()">Registra spesa</button></div>';
     return;
   }
 
-  list.innerHTML = spese.map(s => {
+  list.innerHTML = '<div class="card-list">' + spese.map(s => {
     const bg = spesaColors[s.categoria] || 'rgba(142,142,147,.15)';
     return `<div class="spesa-card">
       <div class="spesa-card-top">
         <div class="spesa-card-icon" style="background:${bg}">${spesaIcons[s.categoria] || '📦'}</div>
         <div class="spesa-card-info">
           <div class="spesa-card-desc">${escHtml(s.descrizione)}</div>
-          <div class="spesa-card-meta">${escHtml(s.categoria)} · ${fmtData(s.data)}</div>
+          <div class="spesa-card-meta">${escHtml(s.categoria)} — ${fmtData(s.data)}</div>
         </div>
         <div class="spesa-card-amount">${fmtEur(s.importo)}</div>
       </div>
       <div class="spesa-card-footer">
         <div class="spesa-card-tags">
-          <span class="tag">${escHtml(s.pagamento || '')}</span>
-          ${s.ricevuta ? '<span class="tag ricevuta">✓ Ricevuta</span>' : ''}
+          ${s.pagamento ? `<span class="tag">${escHtml(s.pagamento)}</span>` : ''}
+          ${s.ricevuta ? '<span class="tag ricevuta">Ricevuta presente</span>' : '<span class="tag manca">Manca ricevuta</span>'}
         </div>
         <div class="spesa-card-actions">
-          <button class="action-btn" onclick="editSpesa('${s.id}')">✏️</button>
-          <button class="action-btn" onclick="deleteSpesaConfirm('${s.id}')">🗑️</button>
+          <button type="button" class="action-btn" aria-label="Modifica spesa" onclick="editSpesa('${s.id}')">${icon('edit')}</button>
+          <button type="button" class="action-btn danger" aria-label="Elimina spesa" onclick="deleteSpesaConfirm('${s.id}')">${icon('trash')}</button>
         </div>
       </div>
     </div>`;
-  }).join('');
+  }).join('') + '</div>';
 }
 
 export function openModalSpesa(id) {
   const s = id ? storageService.state.spese.find(x => x.id === id) : null;
-  document.getElementById('modal-spesa-title').textContent = s ? 'Modifica Spesa' : 'Nuova Spesa';
+  document.getElementById('modal-spesa-title').textContent = s ? 'Modifica spesa' : 'Nuova spesa';
   document.getElementById('sp-desc').value = s?.descrizione || '';
   document.getElementById('sp-importo').value = s?.importo || '';
   document.getElementById('sp-categoria').value = s?.categoria || 'Materiali';
@@ -328,15 +353,15 @@ export function openModalSpesa(id) {
   document.getElementById('sp-id').value = s?.id || '';
   const lavori = storageService.getLavori();
   const lavSel = document.getElementById('sp-lavoro');
-  if (lavSel) lavSel.innerHTML = '<option value="">-- Nessuno --</option>' + lavori.map(l =>
+  if (lavSel) lavSel.innerHTML = '<option value="">Nessuno</option>' + lavori.map(l =>
     `<option value="${l.id}" ${s?.lavoroId === l.id ? 'selected' : ''}>${escHtml(l.nome)}</option>`
   ).join('');
   const forn = storageService.getFornitori();
   const fornSel = document.getElementById('sp-fornitore');
-  if (fornSel) fornSel.innerHTML = '<option value="">-- Nessuno --</option>' + forn.map(f =>
+  if (fornSel) fornSel.innerHTML = '<option value="">Nessuno</option>' + forn.map(f =>
     `<option value="${f.id}" ${s?.fornitoreId === f.id ? 'selected' : ''}>${escHtml(f.nome)}</option>`
   ).join('');
-  document.getElementById('modal-spesa').classList.remove('hidden');
+  showModal('modal-spesa');
 }
 
 export function salvaSpesa() {
@@ -345,8 +370,8 @@ export function salvaSpesa() {
   const id = document.getElementById('sp-id').value;
   const descrizione = document.getElementById('sp-desc').value.trim();
   const importo = parseFloat(document.getElementById('sp-importo').value);
-  if (!descrizione) { showToast('⚠️ Inserisci la descrizione'); return; }
-  if (!importo) { showToast('⚠️ Inserisci l\'importo'); return; }
+  if (!descrizione) return invalid('sp-desc', 'Scrivi cosa hai pagato');
+  if (!(importo > 0)) return invalid('sp-importo', 'Inserisci un importo maggiore di zero');
   const obj = {
     id: id || uid(), progettoId: prog.id, descrizione, importo,
     categoria: document.getElementById('sp-categoria').value,
@@ -364,7 +389,8 @@ export function salvaSpesa() {
     storageService.state.spese.push(obj);
   }
   storageService.saveData();
-  document.getElementById('modal-spesa').classList.add('hidden');
+  syncUpsert('spese', obj.id);
+  hideModal('modal-spesa');
   renderSpese();
   window.renderDashboard?.();
   showToast(id ? '✅ Spesa aggiornata' : '✅ Spesa aggiunta');
@@ -373,8 +399,10 @@ export function salvaSpesa() {
 export function editSpesa(id) { openModalSpesa(id); }
 
 export function deleteSpesaConfirm(id) {
-  showConfirm('Elimina spesa', 'Eliminare questa spesa?', '🗑️', () => {
+  const sp = storageService.state.spese.find(x => x.id === id);
+  showConfirm('Eliminare la spesa?', sp ? '"' + sp.descrizione + '" (' + fmtEur(sp.importo) + ') non verrà più conteggiata nel budget.' : 'La spesa non verrà più conteggiata nel budget.', '🗑️', () => {
     storageService.state.spese = storageService.state.spese.filter(s => s.id !== id);
+    syncDelete('spese', id);
     storageService.saveData();
     renderSpese();
     window.renderDashboard?.();
@@ -401,30 +429,37 @@ export function renderFornitori() {
   const el = document.getElementById('fornitori-list');
   if (!el) return;
   if (!forn.length) {
-    el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👷</div><h3>Nessun fornitore</h3><p>Aggiungi il primo fornitore</p></div>';
+    el.innerHTML = (fornitoriFilter !== 'all' || search)
+      ? '<div class="empty-state"><h3>Nessun fornitore corrisponde</h3><p>Prova a cambiare filtro o testo di ricerca.</p></div>'
+      : '<div class="empty-state"><h3>Nessun fornitore in rubrica</h3><p>Salva artigiani e imprese con cui lavori: li potrai collegare a lavori e spese.</p><button type="button" class="btn-primary page-action" onclick="openModalFornitore()">Aggiungi fornitore</button></div>';
     return;
   }
-  el.innerHTML = forn.map(f => `
-    <div class="fornitore-card">
+  el.innerHTML = '<div class="card-list grid-2">' + forn.map(f => {
+    const initials = f.nome.split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase();
+    const tel = (f.tel || '').replace(/[^\d+]/g, '');
+    return `<div class="fornitore-card">
       <div class="forn-top">
-        <div class="forn-avatar">${escHtml(f.nome.charAt(0).toUpperCase())}</div>
-        <div class="forn-info"><div class="forn-nome">${escHtml(f.nome)}</div><div class="forn-tipo">${escHtml(f.tipo || '')}</div></div>
+        <div class="forn-avatar" aria-hidden="true">${escHtml(initials)}</div>
+        <div class="forn-info">
+          <h3 class="forn-nome">${escHtml(f.nome)}</h3>
+          <div class="forn-tipo">${escHtml(f.tipo || '')}${f.rating ? ` <span class="forn-rating" aria-label="Valutazione ${f.rating} su 5">${'★'.repeat(f.rating)}<span class="off">${'★'.repeat(5 - f.rating)}</span></span>` : ''}</div>
+        </div>
         <div class="forn-actions">
-          <button class="action-btn" onclick="editFornitore('${f.id}')">✏️</button>
-          <button class="action-btn" onclick="deleteFornitoreConfirm('${f.id}')">🗑️</button>
+          <button type="button" class="action-btn" aria-label="Modifica fornitore" onclick="editFornitore('${f.id}')">${icon('edit')}</button>
+          <button type="button" class="action-btn danger" aria-label="Elimina fornitore" onclick="deleteFornitoreConfirm('${f.id}')">${icon('trash')}</button>
         </div>
       </div>
-      <div class="forn-rating">${[1,2,3,4,5].map(n => `<span class="forn-star ${n <= (f.rating || 0) ? 'on' : ''}">★</span>`).join('')}</div>
-      <div class="forn-footer">
-        ${f.tel ? `<span>📞 ${escHtml(f.tel)}</span>` : ''}
-        ${f.email ? `<span>✉️ ${escHtml(f.email)}</span>` : ''}
-      </div>
-    </div>`).join('');
+      ${(f.tel || f.email) ? `<div class="forn-footer">
+        ${f.tel ? `<a class="contact-chip" href="tel:${escHtml(tel)}">${icon('phone')}${escHtml(f.tel)}</a>` : ''}
+        ${f.email ? `<a class="contact-chip" href="mailto:${escHtml(f.email)}">${icon('mail')}${escHtml(f.email)}</a>` : ''}
+      </div>` : ''}
+    </div>`;
+  }).join('') + '</div>';
 }
 
 export function openModalFornitore(id) {
   const f = id ? storageService.state.fornitori.find(x => x.id === id) : null;
-  document.getElementById('modal-fornitore-title').textContent = f ? 'Modifica Fornitore' : 'Nuovo Fornitore';
+  document.getElementById('modal-fornitore-title').textContent = f ? 'Modifica fornitore' : 'Nuovo fornitore';
   document.getElementById('forn-nome').value = f?.nome || '';
   document.getElementById('forn-tipo').value = f?.tipo || 'Muratore';
   document.getElementById('forn-tel').value = f?.tel || '';
@@ -434,7 +469,7 @@ export function openModalFornitore(id) {
   document.getElementById('forn-rating').value = f?.rating || '0';
   document.getElementById('forn-id').value = f?.id || '';
   setRating(f?.rating || 0);
-  document.getElementById('modal-fornitore').classList.remove('hidden');
+  showModal('modal-fornitore');
 }
 
 export function setRating(val) {
@@ -447,7 +482,7 @@ export function setRating(val) {
 export function salvaFornitore() {
   const id = document.getElementById('forn-id').value;
   const nome = document.getElementById('forn-nome').value.trim();
-  if (!nome) { showToast('⚠️ Inserisci il nome del fornitore'); return; }
+  if (!nome) return invalid('forn-nome', 'Inserisci il nome del fornitore');
   const obj = {
     id: id || uid(), nome,
     tipo: document.getElementById('forn-tipo').value,
@@ -464,7 +499,8 @@ export function salvaFornitore() {
     storageService.state.fornitori.push(obj);
   }
   storageService.saveData();
-  document.getElementById('modal-fornitore').classList.add('hidden');
+  syncUpsert('fornitori', obj.id);
+  hideModal('modal-fornitore');
   renderFornitori();
   showToast(id ? '✅ Fornitore aggiornato' : '✅ Fornitore aggiunto');
 }
@@ -472,8 +508,10 @@ export function salvaFornitore() {
 export function editFornitore(id) { openModalFornitore(id); }
 
 export function deleteFornitoreConfirm(id) {
-  showConfirm('Elimina fornitore', 'Eliminare questo fornitore?', '🗑️', () => {
+  const fo = storageService.state.fornitori.find(x => x.id === id);
+  showConfirm('Eliminare il fornitore?', (fo ? '"' + fo.nome + '"' : 'Il fornitore') + ' verrà tolto dalla rubrica. Lavori e spese collegati restano.', '🗑️', () => {
     storageService.state.fornitori = storageService.state.fornitori.filter(f => f.id !== id);
+    syncDelete('fornitori', id);
     storageService.saveData();
     renderFornitori();
     showToast('🗑️ Fornitore eliminato');
@@ -499,34 +537,34 @@ export function renderScadenze() {
   const el = document.getElementById('scadenze-list');
   if (!el) return;
   if (!scadenze.length) {
-    el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📅</div><h3>Nessuna scadenza</h3><p>Aggiungi la prima scadenza</p></div>';
+    el.innerHTML = scadenzeFilter !== 'all'
+      ? '<div class="empty-state"><h3>Niente in questo elenco</h3><p>' + (scadenzeFilter === 'scaduta' ? 'Nessuna scadenza passata.' : 'Nessuna scadenza nei prossimi 7 giorni.') + '</p></div>'
+      : '<div class="empty-state"><h3>Nessuna scadenza</h3><p>Segna consegne di materiali, pagamenti, collaudi e pratiche: le vedrai anche in panoramica.</p><button type="button" class="btn-primary page-action" onclick="openModalScadenza()">Aggiungi scadenza</button></div>';
     return;
   }
-  el.innerHTML = scadenze.map(s => {
+  const tipoLabel = { lavoro: 'Lavoro', pagamento: 'Pagamento', consegna: 'Consegna materiali', collaudo: 'Collaudo', pratica: 'Pratica', altro: 'Altro' };
+  el.innerHTML = '<div class="card-list">' + scadenze.map(s => {
     const diff = daysDiff(s.data);
-    let cls = 'green', badge = diff + ' giorni';
-    if (diff < 0) { cls = 'red'; badge = 'Scaduta'; }
-    else if (diff === 0) { cls = 'orange'; badge = 'Oggi!'; }
-    else if (diff <= 3) { cls = 'orange'; badge = diff + ' gg'; }
+    const b = scadenzaBadge(diff);
+    const d = parseDate(s.data);
     return `<div class="scadenza-card ${diff < 0 ? 'scaduta' : diff === 0 ? 'oggi' : ''}">
-      <div class="scad-card-top">
-        <div class="scad-card-info">
-          <div class="scad-card-title">${escHtml(s.titolo)}</div>
-          <div class="scad-card-sub">${fmtData(s.data)} · ${escHtml(s.tipo || '')}</div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <span class="scad-badge ${cls}">${badge}</span>
-          <button class="action-btn" onclick="editScadenza('${s.id}')">✏️</button>
-          <button class="action-btn" onclick="deleteScadenzaConfirm('${s.id}')">🗑️</button>
-        </div>
+      <div class="scad-date-block ${b.cls}"><span>${d.getDate()}</span>${d.toLocaleDateString('it-IT', { month: 'short' })}</div>
+      <div class="scad-card-info">
+        <h3 class="scad-card-title">${escHtml(s.titolo)}</h3>
+        <div class="scad-card-sub">${escHtml(tipoLabel[s.tipo] || s.tipo || '')}${s.note ? ' — ' + escHtml(s.note) : ''}</div>
+      </div>
+      <span class="scad-badge ${b.cls}">${b.text}</span>
+      <div class="scad-actions">
+        <button type="button" class="action-btn" aria-label="Modifica scadenza" onclick="editScadenza('${s.id}')">${icon('edit')}</button>
+        <button type="button" class="action-btn danger" aria-label="Elimina scadenza" onclick="deleteScadenzaConfirm('${s.id}')">${icon('trash')}</button>
       </div>
     </div>`;
-  }).join('');
+  }).join('') + '</div>';
 }
 
 export function openModalScadenza(id) {
   const s = id ? storageService.state.scadenze.find(x => x.id === id) : null;
-  document.getElementById('modal-scadenza-title').textContent = s ? 'Modifica Scadenza' : 'Nuova Scadenza';
+  document.getElementById('modal-scadenza-title').textContent = s ? 'Modifica scadenza' : 'Nuova scadenza';
   document.getElementById('sc-titolo').value = s?.titolo || '';
   document.getElementById('sc-data').value = s?.data || '';
   document.getElementById('sc-tipo').value = s?.tipo || 'lavoro';
@@ -534,10 +572,10 @@ export function openModalScadenza(id) {
   document.getElementById('sc-id').value = s?.id || '';
   const lavori = storageService.getLavori();
   const sel = document.getElementById('sc-lavoro');
-  if (sel) sel.innerHTML = '<option value="">-- Nessuno --</option>' + lavori.map(l =>
+  if (sel) sel.innerHTML = '<option value="">Nessuno</option>' + lavori.map(l =>
     `<option value="${l.id}" ${s?.lavoroId === l.id ? 'selected' : ''}>${escHtml(l.nome)}</option>`
   ).join('');
-  document.getElementById('modal-scadenza').classList.remove('hidden');
+  showModal('modal-scadenza');
 }
 
 export function salvaScadenza() {
@@ -546,7 +584,8 @@ export function salvaScadenza() {
   const id = document.getElementById('sc-id').value;
   const titolo = document.getElementById('sc-titolo').value.trim();
   const data = document.getElementById('sc-data').value;
-  if (!titolo || !data) { showToast('⚠️ Inserisci titolo e data'); return; }
+  if (!titolo) return invalid('sc-titolo', 'Inserisci un titolo');
+  if (!data) return invalid('sc-data', 'Scegli la data della scadenza');
   const obj = {
     id: id || uid(), progettoId: prog.id, titolo, data,
     tipo: document.getElementById('sc-tipo').value,
@@ -560,18 +599,23 @@ export function salvaScadenza() {
     storageService.state.scadenze.push(obj);
   }
   storageService.saveData();
-  document.getElementById('modal-scadenza').classList.add('hidden');
+  syncUpsert('scadenze', obj.id);
+  hideModal('modal-scadenza');
   renderScadenze();
+  window.renderDashboard?.();
   showToast(id ? '✅ Scadenza aggiornata' : '✅ Scadenza aggiunta');
 }
 
 export function editScadenza(id) { openModalScadenza(id); }
 
 export function deleteScadenzaConfirm(id) {
-  showConfirm('Elimina scadenza', 'Eliminare questa scadenza?', '🗑️', () => {
+  const sc = storageService.state.scadenze.find(x => x.id === id);
+  showConfirm('Eliminare la scadenza?', (sc ? '"' + sc.titolo + '"' : 'La scadenza') + ' non comparirà più in panoramica.', '🗑️', () => {
     storageService.state.scadenze = storageService.state.scadenze.filter(s => s.id !== id);
+    syncDelete('scadenze', id);
     storageService.saveData();
     renderScadenze();
+    window.renderDashboard?.();
     showToast('🗑️ Scadenza eliminata');
   });
 }

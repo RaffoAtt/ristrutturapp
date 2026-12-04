@@ -5,7 +5,7 @@ import { storageService } from '../services/storageService.js';
 import { showToast, showToastPersistent, hideToast } from './ui.js';
 import { escHtml, uid, fmtEur } from '../utils/helpers.js';
 import { AI_CONFIG } from '../config/aiConfig.js';
-import { saveLavoroToSupabase } from '../services/syncService.js';
+import { syncUpsert } from '../services/syncService.js';
 
 let computoVoci = [];
 const scriptLoads = new Map();
@@ -345,15 +345,16 @@ function displayComputo(fileName, voci) {
   const voceSelEl = document.getElementById('computo-voci-sel');
   if (voceSelEl) {
     voceSelEl.innerHTML = voci.map(v => `
-      <div class="voce-check-item">
+      <label class="voce-check-item" for="voce-${v.id}">
         <input type="checkbox" id="voce-${v.id}" ${v.selected ? 'checked' : ''} onchange="toggleVoce('${v.id}')" />
-        <div class="voce-check-info">
-          <div class="voce-check-name">${escHtml(v.descrizione.substring(0, 80))}</div>
-          <div class="voce-check-meta">${v.quantita} ${escHtml(v.unita)}</div>
-        </div>
-        <div class="voce-check-price">${fmtEur(v.prezzo)}</div>
-      </div>`).join('');
+        <span class="voce-check-info">
+          <span class="voce-check-name">${escHtml(v.descrizione.substring(0, 80))}</span>
+          <span class="voce-check-meta">${v.quantita} ${escHtml(v.unita)} × ${fmtEur(v.prezzo)}</span>
+        </span>
+        <span class="voce-check-price">${fmtEur(v.prezzo * v.quantita)}</span>
+      </label>`).join('');
   }
+  updateSelectionSummary();
 
   showToast('✅ ' + voci.length + ' voci caricate da ' + fileName);
 }
@@ -371,6 +372,21 @@ export function clearComputo() {
 export function toggleVoce(id) {
   const v = computoVoci.find(v => v.id === id);
   if (v) v.selected = !v.selected;
+  updateSelectionSummary();
+}
+
+// Il pulsante di import dice sempre quante voci e quale importo verranno aggiunti
+function updateSelectionSummary() {
+  const sel = computoVoci.filter(v => v.selected && v.descrizione);
+  const btn = document.getElementById('computo-import-btn');
+  if (btn) {
+    btn.disabled = sel.length === 0;
+    btn.textContent = sel.length
+      ? `Aggiungi ${sel.length} ${sel.length === 1 ? 'lavoro' : 'lavori'} · ${fmtEur(sel.reduce((s, v) => s + v.prezzo * v.quantita, 0))}`
+      : 'Seleziona almeno una voce';
+  }
+  const all = document.getElementById('computo-select-all');
+  if (all) all.textContent = computoVoci.length && computoVoci.every(v => v.selected) ? 'Deseleziona tutte' : 'Seleziona tutte';
 }
 
 export function toggleSelectAll() {
@@ -380,6 +396,7 @@ export function toggleSelectAll() {
     const cb = document.getElementById('voce-' + v.id);
     if (cb) cb.checked = v.selected;
   });
+  updateSelectionSummary();
 }
 
 export function importVociSelezionate() {
@@ -416,7 +433,7 @@ export function importVociSelezionate() {
   appState.lavori = [...(appState.lavori || []), ...nuoviLavori];
   storageService.setState(appState);
   // Salva ogni lavoro su Supabase in background
-  nuoviLavori.forEach(l => saveLavoroToSupabase(l).catch(e => console.warn('Sync lavoro Supabase:', e)));
+  nuoviLavori.forEach(l => syncUpsert('lavori', l.id));
   showToast('✅ ' + selected.length + ' lavori importati nel progetto!');
   clearComputo();
   window.renderAll?.();

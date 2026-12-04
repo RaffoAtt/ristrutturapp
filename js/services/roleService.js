@@ -52,7 +52,7 @@ function injectClientModeStyles() {
     body.client-mode #dashboard-category-chart-card,
     body.client-mode #dashboard-trend-card { display: none !important; }
     #fab-add { display: none !important; }
-    .top-bar-action { display: none !important; }
+    .top-bar-action, .page-action, .lavoro-quick { display: none !important; }
     .sidebar-new-btn { display: none !important; }
     .spesa-card-actions { display: none !important; }
     .forn-actions .action-btn { display: none !important; }
@@ -82,13 +82,11 @@ export function applyClientMode(profile) {
     primaryNav.id = 'bn-client-documents';
     primaryNav.setAttribute('aria-label', 'Documenti');
     primaryNav.setAttribute('onclick', "mobileNav('documenti')");
-    primaryNav.innerHTML = '<div class="bn-icon-wrap"><span class="bn-icon">📁</span></div><span class="bn-label">Documenti</span>';
+    primaryNav.dataset.nav = 'documenti';
+    primaryNav.innerHTML = '<span class="bn-icon-wrap"><svg class="bn-ic" aria-hidden="true"><use href="#i-folder"/></svg></span><span class="bn-label">Documenti</span>';
   }
-  const costsNav = document.getElementById('nav-spese-sidebar');
-  if (costsNav) {
-    if (!costsNav.dataset.originalLabel) costsNav.dataset.originalLabel = costsNav.childNodes[1]?.textContent || ' Spese';
-    if (costsNav.childNodes[1]) costsNav.childNodes[1].textContent = ' Costi';
-  }
+  const costsLabel = document.querySelector('#nav-spese-sidebar .nav-label');
+  if (costsLabel) costsLabel.textContent = 'Costi';
   // Auto-seleziona il progetto collegato
   if (profile?.linked_project_id) {
     setTimeout(() => {
@@ -105,13 +103,11 @@ export function removeClientMode() {
     primaryNav.id = 'bn-fornitori';
     primaryNav.setAttribute('aria-label', 'Fornitori');
     primaryNav.setAttribute('onclick', "mobileNav('fornitori')");
-    primaryNav.innerHTML = '<div class="bn-icon-wrap"><span class="bn-icon">👷</span></div><span class="bn-label">Fornitori</span>';
+    primaryNav.dataset.nav = 'fornitori';
+    primaryNav.innerHTML = '<span class="bn-icon-wrap"><svg class="bn-ic" aria-hidden="true"><use href="#i-hardhat"/></svg></span><span class="bn-label">Fornitori</span>';
   }
-  const costsNav = document.getElementById('nav-spese-sidebar');
-  if (costsNav?.dataset.originalLabel) {
-    if (costsNav.childNodes[1]) costsNav.childNodes[1].textContent = costsNav.dataset.originalLabel;
-    delete costsNav.dataset.originalLabel;
-  }
+  const costsLabel = document.querySelector('#nav-spese-sidebar .nav-label');
+  if (costsLabel) costsLabel.textContent = 'Spese';
 }
 
 // ── GESTIONE INVITI ───────────────────────────────────────────────────────────

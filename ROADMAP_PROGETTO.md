@@ -50,3 +50,16 @@ Roadmap operativa per un prodotto self-service già online (HTML/CSS con moduli 
 - Costi mensili di hosting, strumenti, IA e fiscalità da sottrarre al ricavo lordo.
 
 La pubblicità da sola richiede volumi consistenti: con l'attuale traffico non si può assumere né promettere un raggiungimento rapido dei €500 netti. Prima si verifica l'idoneità del sito e si costruisce traffico qualificato; poi si decide se il rendimento reale giustifica la strategia.
+
+## Intervento dicembre 2026 — affidabilità, sicurezza e nuova grafica
+
+- [x] Sincronizzazione completa con Supabase: lavori, spese, fornitori, scadenze e impostazioni del progetto vengono creati, modificati ed eliminati anche online (prima solo i progetti venivano salvati e le altre modifiche andavano perse al login successivo). Gli ID locali vengono sostituiti con gli UUID remoti aggiornando i riferimenti incrociati.
+- [x] I dati creati in modalità ospite vengono caricati sull'account al primo accesso, se l'account è vuoto.
+- [x] `escHtml` non eseguiva alcun escape: corretto (protezione da HTML/script nei nomi inseriti dagli utenti). Rimossi gli `onclick` che incorporavano testi liberi (nomi di file, link, gruppi computo).
+- [x] Proxy `/api/gemini` limitato al dominio del sito, ai soli modelli Gemini e a testi di dimensione ragionevole.
+- [x] Nuovo design system "Cantiere" (Archivo, calce/grafite/blu progetto/giallo segnaletica), icone SVG, budget su carta da progetto con barra a tacche e strisce di pericolo oltre il budget.
+- [x] UX: primo avvio guidato, stati vuoti con azione, validazione dei campi, finestre chiudibili con Esc o tocco sullo sfondo, conferme con testo specifico, indicatore di salvataggio online, trascinamento del computo, selezione voci con totale.
+- [x] Date interpretate in ora locale (niente slittamento di un giorno), importi con separatore delle migliaia, scadenze in panoramica ordinate per urgenza.
+- [x] Rimossi i file duplicati non usati alla radice del progetto; icone PWA ottimizzate (192/512 px) nel manifest.
+
+Da verificare dopo il deploy: su Vercel, se il sito risponde anche da un dominio diverso da quello della richiesta, aggiungerlo in `ALLOWED_ORIGINS`.
