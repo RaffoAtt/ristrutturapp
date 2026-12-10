@@ -753,11 +753,15 @@ body.client-mode .page-action, body.client-mode .lavoro-quick { display: none !i
 @media (max-width: 767px) {
   #app { flex-direction: column; }
   .sidebar {
-    position: fixed; left: 0; top: var(--banner-h); bottom: 0; z-index: 360; width: min(86vw, 300px);
+    /* Sopra la barra di navigazione in basso (z-index 400), sotto le finestre modali (500):
+       aperto, il menu occupa tutta l'altezza e il suo fondo resta visibile e toccabile. */
+    position: fixed; left: 0; top: var(--banner-h); bottom: 0; z-index: 460; width: min(86vw, 300px);
     transform: translateX(-102%); box-shadow: var(--shadow-pop);
+    overscroll-behavior: contain;
   }
   .sidebar.open { transform: none; }
-  .sidebar-overlay { position: fixed; inset: var(--banner-h) 0 0 0; z-index: 350; background: rgba(14,19,17,.5); }
+  .sidebar-footer { padding-bottom: calc(12px + var(--safe-bot)); }
+  .sidebar-overlay { position: fixed; inset: var(--banner-h) 0 0 0; z-index: 450; background: rgba(14,19,17,.5); }
   .section-scroll { padding: 16px 16px calc(84px + var(--safe-bot)); }
   .page-head:not(.page-head-visible) { display: none; }
   .page-head-visible h1 { display: none; }
@@ -822,6 +826,8 @@ body.client-mode .page-action, body.client-mode .lavoro-quick { display: none !i
   .login-overlay { align-items: center; padding: 16px; }
   .login-wrapper { padding: 28px 20px 18px; }
   .guest-notice { left: 12px; right: 12px; bottom: calc(76px + var(--safe-bot)); max-width: none; }
+  /* A menu aperto l'avviso coprirebbe il fondo del menu, che ha già Accedi/Registrati */
+  body:has(.sidebar.open) .guest-notice { display: none; }
   .toast { bottom: calc(80px + var(--safe-bot)); }
   .demo-banner-text { display: none; }
 }
