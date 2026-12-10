@@ -136,7 +136,8 @@ export async function uploadDocumento(progettoId, file, tipo = 'altro', visibile
   try {
     const sb = getSupabase();
     // Upload del file in Supabase Storage
-    const fileName = `${progettoId}/${Date.now()}_${file.name}`;
+    const safeName = file.name.normalize('NFKD').replace(/[^\w.\-]+/g, '_').slice(-120);
+    const fileName = `${progettoId}/${Date.now()}_${safeName}`;
     const { data: uploadData, error: uploadError } = await sb.storage
       .from('documenti')
       .upload(fileName, file, { upsert: false });
@@ -163,8 +164,13 @@ export async function uploadDocumento(progettoId, file, tipo = 'altro', visibile
 export async function getDocumentoUrl(storagePath) {
   try {
     const sb = getSupabase();
-    const { data } = sb.storage.from('documenti').getPublicUrl(storagePath);
-    return data?.publicUrl || null;
+    // URL firmato valido 10 minuti: funziona con il bucket privato e non
+    // espone link permanenti ai documenti del cantiere.
+    const { data, error } = await sb.storage.from('documenti').createSignedUrl(storagePath, 600);
+    if (!error && data?.signedUrl) return data.signedUrl;
+    // Bucket ancora pubblico (database non migrato): URL pubblico
+    const { data: pub } = sb.storage.from('documenti').getPublicUrl(storagePath);
+    return pub?.publicUrl || null;
   } catch {
     return null;
   }

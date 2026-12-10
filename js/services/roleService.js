@@ -167,21 +167,31 @@ export async function deleteInvitation(id) {
 }
 
 // Valida un token di invito (senza consumarlo)
+// Usa la funzione get_invitation (SECURITY DEFINER): la tabella invitations non
+// è più leggibile da utenti anonimi. Se il database non è ancora stato
+// aggiornato con la migrazione di sicurezza, ripiega sulla query diretta.
 export async function validateInvitation(token) {
   try {
     const sb = getSupabase();
     if (!sb) { console.error('validateInvitation: Supabase non disponibile'); return null; }
-    // Query semplice senza join per evitare errori PostgREST
+    if (typeof token !== 'string' || !/^[a-f0-9]{32,128}$/i.test(token)) return null;
+
+    const { data: rpcData, error: rpcError } = await sb.rpc('get_invitation', { p_token: token });
+    if (!rpcError) return rpcData || null;
+    if (rpcError.code !== 'PGRST202' && rpcError.code !== '42883') {
+      console.error('validateInvitation error:', rpcError.message);
+      return null;
+    }
+
+    // Fallback per database non ancora migrato
     const { data, error } = await sb
       .from('invitations')
-      .select('id, token, admin_id, project_id, display_name, expires_at, used_at')
+      .select('id, admin_id, project_id, display_name, expires_at, used_at')
       .eq('token', token)
       .is('used_at', null)
       .single();
-    if (error) { console.error('validateInvitation error:', error.message, error.details); return null; }
-    if (!data) return null;
-    if (new Date(data.expires_at) < new Date()) { console.warn('Invito scaduto'); return null; }
-    // Recupera nome progetto separatamente (opzionale)
+    if (error || !data) return null;
+    if (new Date(data.expires_at) < new Date()) return null;
     try {
       const { data: proj } = await sb.from('progetti').select('nome').eq('id', data.project_id).single();
       if (proj) data.progetti = proj;

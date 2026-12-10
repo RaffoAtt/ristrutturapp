@@ -166,7 +166,7 @@ export async function handleSignUp() {
   }
 
   try {
-    const result = await supabaseService.signUp(email, password);
+    const result = await supabaseService.signUp(email, password, _inviteToken);
     if (result.success) {
       // Se registrazione con invito, processa il token
       if (_inviteToken && result.user) {

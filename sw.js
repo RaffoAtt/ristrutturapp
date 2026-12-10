@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ristruttura-v5';
+const CACHE_NAME = 'ristruttura-v6';
 
 // Pre-cache solo le risorse statiche principali alla root corretta
 const ASSETS = [

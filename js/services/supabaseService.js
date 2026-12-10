@@ -19,18 +19,17 @@ async function initSupabase() {
 
 // ===== AUTENTICAZIONE =====
 
-export async function signUp(email, password) {
+export async function signUp(email, password, inviteToken = null) {
   try {
     const client = await initSupabase();
-    const { data, error } = await client.auth.signUp({
-      email,
-      password,
-      options: {
-        // Reindirizza alla stessa origine dopo la conferma email
-        // In produzione sarà https://tua-app.vercel.app
-        emailRedirectTo: window.location.origin
-      }
-    });
+    const options = {
+      // Reindirizza alla stessa origine dopo la conferma email
+      emailRedirectTo: window.location.origin
+    };
+    // Il token viaggia nei metadati: il trigger on_auth_user_created collega
+    // il cliente al progetto lato server, anche se serve la conferma email.
+    if (inviteToken) options.data = { invite_token: inviteToken };
+    const { data, error } = await client.auth.signUp({ email, password, options });
     if (error) throw error;
     return { success: true, user: data.user };
   } catch (error) {
