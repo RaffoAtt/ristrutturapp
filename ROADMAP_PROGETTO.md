@@ -63,3 +63,19 @@ La pubblicità da sola richiede volumi consistenti: con l'attuale traffico non s
 - [x] Rimossi i file duplicati non usati alla radice del progetto; icone PWA ottimizzate (192/512 px) nel manifest.
 
 Da verificare dopo il deploy: su Vercel, se il sito risponde anche da un dominio diverso da quello della richiesta, aggiungerlo in `ALLOWED_ORIGINS`.
+
+## Intervento dicembre 2026 (2) — sicurezza database e piattaforma Vercel
+
+- [x] Migrazione `supabase/migrations/20261210120000_security_hardening.sql` (testata su PostgreSQL 16 con scenari di attacco):
+  - la tabella `invitations` non è più leggibile da utenti anonimi; la validazione del link usa la funzione `get_invitation(token)`;
+  - `process_invitation` usa l'utente della sessione e non un `user_id` arbitrario; un account impresa con progetti non può essere convertito in cliente;
+  - il cliente si collega al progetto anche lato server, tramite il token nei metadati di registrazione (funziona anche con la conferma email);
+  - ruolo, amministratore e progetto collegato del profilo non sono più modificabili dall'utente;
+  - il cliente può solo approvare un lavoro o chiederne la modifica, non cambiare importi o altri campi;
+  - bucket `documenti` privato con policy per progetto; l'app usa URL firmati validi 10 minuti;
+  - `WITH CHECK` esplicito sulle policy, `search_path` fisso sulle funzioni `SECURITY DEFINER`, indici sulle colonne usate da RLS, `updated_at` automatico.
+- [x] Vercel: header di sicurezza (HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy), cache per asset statici, service worker mai in cache, `robots.txt` e `sitemap.xml`.
+- [x] Proxy Gemini con limite di frequenza per IP (`GEMINI_RATE_LIMIT_PER_MIN`, predefinito 12).
+- [x] `supabase-js` fissato alla versione 2.120.0 invece di "ultima 2.x".
+
+**Da fare manualmente:** eseguire la migrazione nel SQL Editor del progetto Supabase `tijhdittlhfjcoucpnex` (il connettore Supabase collegato a Claude non ha accesso a quel progetto). L'app è compatibile sia prima sia dopo la migrazione.

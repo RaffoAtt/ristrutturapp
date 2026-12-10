@@ -14,6 +14,21 @@ const MODEL_RE = /^gemini-[a-z0-9.\-]{1,40}$/i;
 const DEFAULT_FALLBACKS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
 const RETRY_STATUSES = [404, 429, 503];
 
+// Limite di frequenza per IP (best effort: vale per ogni istanza della funzione).
+// Evita che uno script consumi in pochi minuti il credito Gemini dell'account.
+const RATE_WINDOW_MS = 60 * 1000;
+const RATE_MAX = Number(process.env.GEMINI_RATE_LIMIT_PER_MIN) || 12;
+const hits = new Map();
+function rateLimited(req) {
+  const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
+  const now = Date.now();
+  const recent = (hits.get(ip) || []).filter(t => now - t < RATE_WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear();
+  return recent.length > RATE_MAX;
+}
+
 function allowedOrigin(req) {
   const origin = req.headers.origin;
   if (!origin) return null; // richiesta non da browser: nessun header CORS
@@ -38,6 +53,10 @@ module.exports = async function handler(req, res) {
 
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (rateLimited(req)) {
+    res.setHeader('Retry-After', '60');
+    return res.status(429).json({ error: 'Troppe richieste: riprova tra un minuto' });
+  }
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
