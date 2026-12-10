@@ -78,4 +78,9 @@ Da verificare dopo il deploy: su Vercel, se il sito risponde anche da un dominio
 - [x] Proxy Gemini con limite di frequenza per IP (`GEMINI_RATE_LIMIT_PER_MIN`, predefinito 12).
 - [x] `supabase-js` fissato alla versione 2.120.0 invece di "ultima 2.x".
 
-**Da fare manualmente:** eseguire la migrazione nel SQL Editor del progetto Supabase `tijhdittlhfjcoucpnex` (il connettore Supabase collegato a Claude non ha accesso a quel progetto). L'app è compatibile sia prima sia dopo la migrazione.
+- [x] Migrazione `supabase/migrations/20261210130000_policy_cleanup.sql`: rimosse le policy duplicate di versioni precedenti (`users_own_*`, "Users can … their own progetti"), una policy per tabella e operazione riservata agli utenti autenticati, `auth.uid()` e progetti accessibili calcolati una volta per query, `handle_new_user()` non più chiamabile come RPC, indici sulle chiavi esterne mancanti.
+- [x] Entrambe le migrazioni applicate in produzione il 10/12/2026 e verificate: accessi per utente invariati, anonimi senza accesso, avvisi di prestazioni Supabase risolti.
+- [x] Creato il bucket privato `documenti` (prima non esisteva, quindi il caricamento documenti non poteva funzionare).
+- [ ] Attivare in Supabase → Authentication → Policies (o Password security) la protezione dalle password compromesse (HaveIBeenPwned).
+
+Avvisi di sicurezza residui, voluti: `get_invitation` e `process_invitation` sono chiamabili senza login (servono alla registrazione da invito e restituiscono dati solo a chi possiede il token); le funzioni di supporto delle policy sono chiamabili dagli utenti autenticati, ma rispondono solo per i loro dati.
